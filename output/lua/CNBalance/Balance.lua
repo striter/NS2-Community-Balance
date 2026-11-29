@@ -256,7 +256,7 @@ kDragonBreathStructureFireDamagePerStack = { kStructureFireDOTPerSecond / 100, k
 kFlamethrowerStructureDamagePerStack = { kStructureFireDOTPerSecond, kStructureFireDOTPerSecond, kStructureFireDOTPerSecond, kStructureFireDOTPerSecond }
 kStructureFireDamageMaxStack = { kStructureFireDOTPerSecond * 3 , kStructureFireDOTPerSecond * 4, kStructureFireDOTPerSecond * 5, kStructureFireDOTPerSecond * 6  }
 
-kMinigunDamage = 11
+kMinigunDamage = 12
 kMinigunDamageType = kDamageType.Normal
 kExoDualMinigunModifier = (kMinigunDamage - 1) / kMinigunDamage
 kRailgunDamage = 10
@@ -334,13 +334,13 @@ kCannonDamageType = kDamageType.Exosuit
 
 kClawExosuitCost = 40
 kClawExosuitDropCost = 28
-kDualExosuitCost = 15
-kDualRailgunExosuitCost = 15
+kDualExosuitCost = 20
+kDualRailgunExosuitCost = 20
 kDualExosuitDropCost = 36
 kDualWeaponTechResearchCost = 15
 kDualWeaponTechResearchTime = 60
 kExosuitCost = kClawExosuitCost
-kExoFiringSpeedReduction = 0.06
+kExoFiringSpeedReduction = 0.08
 
 kEarlyLifeformMinBiomass = {
     [kTechId.Fade] = 1,
