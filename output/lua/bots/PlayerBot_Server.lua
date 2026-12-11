@@ -35,6 +35,7 @@ Script.Load("lua/bots/OnosBrain.lua")
 
 local kBotPersonalSettings = 
 {
+    { name = "StriteR.", isMale = true },
     { name = "The Salty Sea Captain", isMale = true },
     { name = "Ashton M", isMale = true },
     { name = "Asraniel", isMale = true },
@@ -331,6 +332,17 @@ function PlayerBot:Reset()
     end
 end
 
+-- True when either arm slot of a modular exo holds the given weapon class
+local function GetExoHasWeapon( weaponHolder, className )
+    if not weaponHolder or not weaponHolder.GetLeftSlotWeapon then
+        return false
+    end
+    local leftWeapon = weaponHolder:GetLeftSlotWeapon()
+    local rightWeapon = weaponHolder:GetRightSlotWeapon()
+    return (leftWeapon ~= nil and leftWeapon:isa(className))
+            or (rightWeapon ~= nil and rightWeapon:isa(className))
+end
+
 function PlayerBot:_LazilyInitBrain()
     local player = self:GetPlayer()
     if not player then return end
@@ -361,10 +373,12 @@ function PlayerBot:_LazilyInitBrain()
         elseif player:isa("Prowler") then
             self.brain = GorgeBrain()
             
-        elseif player:isa("Exo") then   --FIXME Need to distinguish Minigun v Railgun
+        elseif player:isa("Exo") then
 
             local weaponHolder = player:GetActiveWeapon()
-            if weaponHolder and weaponHolder:GetLeftSlotWeapon():isa("Railgun") then
+            local hasRailgun = GetExoHasWeapon( weaponHolder, "Railgun" )
+            local hasSustainedFire = GetExoHasWeapon( weaponHolder, "Minigun" )
+            if hasRailgun and not hasSustainedFire then
                 self.brain = RailgunBrain()
             else
                 self.brain = MinigunBrain()

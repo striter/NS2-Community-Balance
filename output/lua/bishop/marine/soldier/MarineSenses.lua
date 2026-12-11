@@ -61,25 +61,6 @@ local function Ent_Armory_NearestBuilt(senses, marine)
   return GetClosestEntityTo(marine, senses:Get("ent_armories_built"))
 end
 
----@param _ BrainSenses
----@param marine Player
-local function Ent_ProtoLabs(_, marine)
-  return GetEntitiesForTeam("PrototypeLab", marine:GetTeamNumber())
-end
-
----@param senses BrainSenses
----@param _ Player
-local function Ent_ProtoLabs_Built(senses, _)
-  local builtFilter = Lambda [=[args ent; ent:GetIsBuilt()]=]
-  return FilterEntitiesArray(senses:Get("ent_protoLabs"), builtFilter)
-end
-
----@param senses BrainSenses
----@param marine Player
-local function Ent_ProtoLab_NearestBuilt(senses, marine)
-  return GetClosestEntityTo(marine, senses:Get("ent_protoLabs_built"))
-end
-
 ---@param bot Bot
 ---@param player Player
 ---@param mem TeamBrain.Memory
@@ -196,9 +177,6 @@ function CreateMarineBrainSenses()
   senses:Add("ent_armories", Ent_Armories)
   senses:Add("ent_armories_built", Ent_Armories_Built)
   senses:Add("ent_armory_nearestBuilt", Ent_Armory_NearestBuilt)
-  senses:Add("ent_protoLabs", Ent_ProtoLabs)
-  senses:Add("ent_protoLabs_built", Ent_ProtoLabs_Built)
-  senses:Add("ent_protoLab_nearestBuilt", Ent_ProtoLab_NearestBuilt)
   senses:Add("biggestLifeformThreat", BiggestLifeformThreat)
   Bishop.marine.PopulateSharedSenses(senses)
 

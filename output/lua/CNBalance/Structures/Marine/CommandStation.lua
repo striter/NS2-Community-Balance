@@ -54,13 +54,13 @@ function CommandStation:GetTechButtons()
         techButtons[4] = kTechId.PoweredExtractorTech
     elseif techId == kTechId.StandardStation then
         techButtons[1] = kTechId.DragonBreath
-        techButtons[4] = kTechId.LightMachineGunUpgrade
+        techButtons[4] = kTechId.CombatVest
     elseif techId == kTechId.ArmorStation then
         techButtons[1] = kTechId.ArmorRegen
         techButtons[4] = kTechId.LifeSustain
     elseif techId == kTechId.ExplosiveStation then
         techButtons[1] = kTechId.GrenadeLauncherUpgrade
-        techButtons[4] = kTechId.MinesUpgrade
+        techButtons[4] = kTechId.ClusterFlame
     end
     
     techButtons[5] = kTechId.MilitaryProtocol

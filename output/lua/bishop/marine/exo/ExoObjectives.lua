@@ -15,6 +15,9 @@ Bishop.marine.exo.kObjectiveTypes = enum({ -- Priority from high to low.
   "ProtectARC", -- TODO: Appropriate position?
   "DefendTechPoint",
 
+  -- Self maintenance.
+  "BuyDual",
+
   -- Fireteam leaders.
   "SecureResources",
   "SecureTechPoint",
@@ -119,6 +122,7 @@ Script.Load("lua/bishop/marine/MarineObjectives_MoveWithFireteam.lua")
 Script.Load("lua/bishop/marine/MarineObjectives_PhaseAndAssault.lua")
 Script.Load("lua/bishop/marine/MarineObjectives_SecureResources.lua")
 Script.Load("lua/bishop/marine/MarineObjectives_SecureTechPoint.lua")
+Script.Load("lua/bishop/marine/exo/ExoObjectives_BuyDual.lua")
 
 --------------------------------------------------------------------------------
 -- Ensure shared objectives have the correct weights for Exos.
@@ -271,6 +275,7 @@ if not kBotMaintenanceLoaded then
     Bishop.marine.exo.objectives.PhaseAndAssault,
     Bishop.marine.exo.objectives.SecureResources,
     Bishop.marine.exo.objectives.SecureTechPoint,
+    Bishop.marine.exo.objectives.BuyDual,
   }
 else
   kExoBrainObjectives = {
@@ -283,6 +288,7 @@ else
     Bishop.marine.exo.objectives.PhaseAndAssault,
     Bishop.marine.exo.objectives.SecureResources,
     Bishop.marine.exo.objectives.SecureTechPoint,
+    Bishop.marine.exo.objectives.BuyDual,
     Bishop.marine.exo.objectives.ProtectARC
   }
 end

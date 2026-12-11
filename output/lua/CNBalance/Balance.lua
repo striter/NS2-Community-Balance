@@ -145,8 +145,6 @@ kPhaseTechResearchTime = 75
 kDragonBreathResearchCost = 30
 kDragonBreathResearchCost = 30
 kDragonBreathResearchTime = 60
-kLightMachineGunUpgradeCost = nil --20
-kLightMachineGunUpgradeTime = nil --90
 
 --Explosive Supply
 kMinesUpgradeResearchCost = nil--10
@@ -232,7 +230,6 @@ kLightMachineGunClipNum = 4
 kLightMachineGunDamage = 10.8
 kLightMachineGunDamageType = kDamageType.Normal
 kLightMachineGunCost = 0
-kLightMachineGunAcquireCost = 25
 kLightMachineGunPointValue = 0
 
 --Heavy Marine
@@ -258,7 +255,7 @@ kStructureFireDamageMaxStack = { kStructureFireDOTPerSecond * 3 , kStructureFire
 
 kMinigunDamage = 12
 kMinigunDamageType = kDamageType.Normal
-kExoDualMinigunModifier = (kMinigunDamage - 1) / kMinigunDamage
+kExoDualMinigunModifier = (kMinigunDamage - 2) / kMinigunDamage
 kRailgunDamage = 10
 kRailgunChargeDamage = 154
 kRailgunDamageType = kDamageType.Normal
@@ -341,6 +338,9 @@ kDualWeaponTechResearchCost = 15
 kDualWeaponTechResearchTime = 60
 kExosuitCost = kClawExosuitCost
 kExoFiringSpeedReduction = 0.08
+
+--Bot aim
+kBotSkillTierFloor = 2
 
 kEarlyLifeformMinBiomass = {
     [kTechId.Fade] = 1,

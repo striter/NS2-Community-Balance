@@ -88,3 +88,18 @@ function ClipWeapon:FirePrimary(player)
 	self.fireTime = Shared.GetTime()
 	FireBullets(self, player)
 end
+
+local baseGetMaxClips = ClipWeapon.GetMaxClips
+function ClipWeapon:GetMaxClips()
+	local maxClips = baseGetMaxClips(self)
+	if GetHasTech(self, kTechId.StandardStation) and (self:isa("Rifle") or self:isa("LightMachineGun") or self:isa("SubMachineGun")) then
+		maxClips = maxClips + 1
+	end
+	return maxClips
+end
+
+local baseOnInitialized = ClipWeapon.OnInitialized
+function ClipWeapon:OnInitialized()
+	baseOnInitialized(self)
+	self.ammo = self:GetMaxAmmo()
+end

@@ -121,7 +121,8 @@ kShowAsClass["Exo"] =
     GUIRequestMenu = true, 
     GUIWaypoints = true, 
     GUIExoEject = true,
-    GUIClassicAmmo = true
+    GUIClassicAmmo = true,
+    GUIExoWeaponBars = true
 }
 
 kShowAsClass["MarineSpectator"] =
@@ -377,6 +378,7 @@ local function AddScripts(forPlayer)
                 
                     if exists and scripts[name] == nil and not MainMenu_GetIsOpened() then
                         
+                        Script.Load("lua/" .. name .. ".lua")
                         scripts[name] = GetGUIManager():CreateGUIScript(name)
                         NotifyListenersOfScriptCreation(name, scripts[name])
                         
@@ -402,6 +404,7 @@ local function AddScripts(forPlayer)
                     
                     if allowed and scripts[name] == nil then
                     
+                        Script.Load("lua/" .. name .. ".lua")
                         scripts[name] = GetGUIManager():CreateGUIScript(name)
                         NotifyListenersOfScriptCreation(name, scripts[name])
                         

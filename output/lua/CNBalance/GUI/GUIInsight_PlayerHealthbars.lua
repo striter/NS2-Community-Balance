@@ -304,7 +304,7 @@ function GUIInsight_PlayerHealthbars:UpdatePlayers(deltaTime)
                 if activeWeapon then
                     local ammoColor = self.kAmmoColors[activeWeapon.kMapName] or kEnergyColor
                     if activeWeapon:isa("ClipWeapon") then
-                        energyFraction = activeWeapon:GetClip() / activeWeapon:GetClipSize()
+                        energyFraction = math.min(activeWeapon:GetClip() / activeWeapon:GetClipSize(), 1)
                     elseif activeWeapon:isa("ExoWeaponHolder") then
                         local leftWeapon = Shared.GetEntity(activeWeapon.leftWeaponId)
                         local rightWeapon = Shared.GetEntity(activeWeapon.rightWeaponId)

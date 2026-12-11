@@ -1129,8 +1129,7 @@ kGorgeBrainActions =
                     if healTarget.isOnFire == true then 
                         weight = weight + 0.25
                     end
-     -- Überprüfen, ob das Ziel ein Babbler oder eine Clog ist und die Heilung überspringen
-    if healTarget:isa("Babbler") or healTarget:isa("Clog") then
+    if healTarget:isa("Babbler") then
         return kNilAction
                     end
 
@@ -1895,7 +1894,7 @@ end)
             local isValidHealable = 
             (
                 ( healTarget.GetIsBuilt and healTarget:GetIsBuilt() ) or  
-                ( healTarget:GetIsAlive() )
+                ( healTarget:GetIsAlive() and healTarget:GetCanBeHealed() )
             )
             if isValidHealable then
                 table.insert(healables, healTarget)

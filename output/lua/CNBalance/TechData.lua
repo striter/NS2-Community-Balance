@@ -80,12 +80,10 @@ function BuildTechData()
     })
 
     table.insert(techData, {
-        [kTechDataId] = kTechId.LightMachineGunUpgrade,
-        [kTechDataCostKey] = kLightMachineGunUpgradeCost,
-        [kTechDataResearchTimeKey] = kLightMachineGunUpgradeTime,
-        [kTechDataDisplayName] = "LIGHTMACHINEGUN_UPGRADE",
-        [kTechDataTooltipInfo] = "LIGHTMACHINEGUN_UPGRADE_TOOLTIP",
-        [kTechDataResearchName] = "LIGHTMACHINEGUN_UPGRADE",
+        [kTechDataId] = kTechId.CombatVest,
+        [kTechDataDisplayName] = "COMBAT_VEST",
+        [kTechDataTooltipInfo] = "COMBAT_VEST_TOOLTIP",
+        [kTechDataResearchName] = "COMBAT_VEST",
     })
 
 
@@ -384,22 +382,6 @@ function BuildTechData()
         [kTechDataModel] = LightMachineGun.kModelName,
         [kTechDataDamageType] = kLightMachineGunDamageType,
         [kTechDataCostKey] = kLightMachineGunCost,
-    })
-
-    table.insert(techData,{
-        [kTechDataId] = kTechId.LightMachineGunAcquire,
-        [kTechDataTooltipInfo] = "LIGHTMACHINEGUN_TOOLTIP",
-        [kTechDataDisplayName] = "LIGHTMACHINEGUN",
-        [kTechDataMapName] = LightMachineGun.kMapName,
-        [kTechDataCostKey] = kLightMachineGunAcquireCost,
-    })
-
-    table.insert(techData,{
-        [kTechDataId] = kTechId.LightMachineGunUpgrade,
-        [kTechDataMapName] = LightMachineGun.kMapName,
-        [kTechDataTooltipInfo] = "LIGHTMACHINEGUN_TOOLTIP",
-        [kTechDataDisplayName] = "LIGHTMACHINEGUN",
-        [kTechDataCostKey] = kLightMachineGunUpgradeCost,
     })
 
     table.insert(techData,{

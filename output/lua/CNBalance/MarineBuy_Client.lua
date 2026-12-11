@@ -71,10 +71,6 @@ function MarineBuy_GetHas( techId )
 
     _playerInventoryCache = MarineBuy_GetEquipment()
 
-    if techId == kTechId.LightMachineGunAcquire then
-        techId = kTechId.LightMachineGun
-    end
-    
     if _playerInventoryCache[techId] ~= nil then
         return _playerInventoryCache[techId]
     end

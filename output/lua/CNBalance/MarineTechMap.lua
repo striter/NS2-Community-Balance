@@ -33,8 +33,8 @@ kMarineTechMap =
 
 
                                                                                               
-                                                                                                                            { kTechId.MilitaryProtocol, 5, 8 }, { kTechId.CommandStation, 7, 8 }, {kTechId.InfantryPortal, 9, 8 }, 
-    { kTechId.LightMachineGunUpgrade, 0.5, 10 }, { kTechId.StandardStation, 1.5, 10 },{kTechId.CatPack, 2.5 ,10 },             { kTechId.LifeSustain, 4, 10 },       { kTechId.ArmorStation, 5, 10 },  { kTechId.NanoShield, 6, 10 },                    { kTechId.ClusterFlame,8,10}, { kTechId.ExplosiveStation, 9, 10 }, { kTechId.MineDeploy, 10, 10 },        { kTechId.PoweredExtractorTech,11.5,10}, { kTechId.ElectronicStation, 12.5, 10 }, { kTechId.PowerSurge, 13.5, 10 },
+                                                                                                                            { kTechId.LightMachineGun, 5, 8 }, { kTechId.MilitaryProtocol, 6, 8 }, { kTechId.CommandStation, 7, 8 }, {kTechId.InfantryPortal, 9, 8 }, 
+    { kTechId.CombatVest, 0.5, 10 }, { kTechId.StandardStation, 1.5, 10 },{kTechId.CatPack, 2.7 ,10 },             { kTechId.LifeSustain, 4, 10 },       { kTechId.ArmorStation, 5, 10 },  { kTechId.NanoShield, 6, 10 },                    { kTechId.ClusterFlame,8,10}, { kTechId.ExplosiveStation, 9, 10 }, { kTechId.MineDeploy, 10, 10 },        { kTechId.PoweredExtractorTech,11.5,10}, { kTechId.ElectronicStation, 12.5, 10 }, { kTechId.PowerSurge, 13.5, 10 },
                                                     { kTechId.DragonBreath,1.5 , 11 },                                                                                { kTechId.ArmorRegen, 5, 11 },                                                                                          { kTechId.GrenadeLauncherUpgrade, 9, 11 },                                                                                   { kTechId.MACEMPBlast, 12.5, 11},
 
 }
@@ -87,6 +87,7 @@ kMarineLines =
     GetLinePositionForTechMap(kMarineTechMap, kTechId.CommandStation, kTechId.InfantryPortal),
 
     GetLinePositionForTechMap(kMarineTechMap, kTechId.CommandStation, kTechId.MilitaryProtocol),
+    GetLinePositionForTechMap(kMarineTechMap, kTechId.MilitaryProtocol, kTechId.LightMachineGun),
     { 7, 8, 7, 9 },
     { 1.5, 9, 12.5, 9 },
 
@@ -94,7 +95,7 @@ kMarineLines =
     { 1.5, 9, 1.5, 10 },
     GetLinePositionForTechMap(kMarineTechMap, kTechId.StandardStation, kTechId.CatPack),
     GetLinePositionForTechMap(kMarineTechMap, kTechId.StandardStation, kTechId.DragonBreath),
-    GetLinePositionForTechMap(kMarineTechMap, kTechId.StandardStation, kTechId.LightMachineGunUpgrade),
+    GetLinePositionForTechMap(kMarineTechMap, kTechId.StandardStation, kTechId.CombatVest),
 
     --Armor Supply
     { 5, 9, 5, 10 },

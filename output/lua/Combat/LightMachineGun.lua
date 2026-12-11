@@ -220,12 +220,11 @@ function LightMachineGun:GetClipSize()
     return kLightMachineGunClipSize
 end
 
-function SubMachineGun:GetMaxClips()
-    return kSubMachineGunClipNum
-end
-
-function SubMachineGun:GetMaxAmmo()
-    return self:GetClipSize() * self:GetMaxClips()
+function LightMachineGun:GetMaxClips()
+    if GetHasTech(self, kTechId.StandardStation) then
+        return kLightMachineGunClipNum + 1
+    end
+    return kLightMachineGunClipNum
 end
 
 function LightMachineGun:GetSpread()

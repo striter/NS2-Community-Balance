@@ -51,11 +51,17 @@ if Server then
   Bishop.debug.marineResearch = false
 
   -- Bots.
+  -- On: stuck is the off-navmesh/jam recovery, the movement log that stays readable across a whole game.
+  -- Off: vents fires per bot per navigation attempt and was a quarter of a full game log. Switch it on
+  -- only while changing the vent face of lua/CNBalance/344Reforge/bots/BotMotion.lua, which shares its vents
+  -- with bishop's own navigation, so both logs have to be read together when it is on.
   Bishop.debug.stuck = false
   Bishop.debug.vents = false
 
   -- Aliens.
   Bishop.debug.alienClass = nil -- Set to class name, i.e. "Onos".
+  -- On with the pack work: bodyBlock is a follower standing on its leader, and pack is the pack
+  -- membership and leadership log that the objective decisions are read from.
   Bishop.debug.bodyBlock = false
   Bishop.debug.lifeform = false
   Bishop.debug.pack = false
@@ -72,8 +78,15 @@ if Server then
   Bishop.debug.lerkPathing = false
 
   -- Marines.
+  -- On: the marine fireteam lead is the reference the alien pack lead was copied from, so both sides
+  -- need to be in the log to tell a wrong target from a wrong movement.
   Bishop.debug.fireteams = false
+  -- On: every gate on the exo dual weapon purchase rejects silently, so the log
+  -- is the only way to tell "no lab" from "no research" from "no resources".
   Bishop.debug.weapons = false
+  -- On: the marine buy goal is rebuilt about once a second and static reading cannot tell which caller
+  -- clears it, so the interrupt call site has to come out of a real game.
+  Bishop.debug.goal = false
 end
 
 if Server or Client then
@@ -204,6 +217,13 @@ if Server then
   end
   if Bishop.debug.weapons then
     Bishop.debug.WeaponsLog("Debug enabled.")
+  end
+
+  function Bishop.debug.GoalLog(message, ...)
+    Log("Goal: " .. message, ...)
+  end
+  if Bishop.debug.goal then
+    Bishop.debug.GoalLog("Debug enabled.")
   end
 end
 

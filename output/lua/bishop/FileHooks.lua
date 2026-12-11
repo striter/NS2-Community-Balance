@@ -85,11 +85,14 @@ if Server then
       modded = {"lua/bishop/global/Bot_Server.lua"},
       mode = "post"
     },
-    {
-      vanilla = "lua/bots/BotMotion.lua",
-      modded = {"lua/bishop/global/BotMotion.lua"},
-      mode = "replace"
-    },
+    -- lua/bots/BotMotion.lua is not hooked. ModLoader keeps one replace slot per target file and
+    -- core/lua/ModLoader.lua registers entries by Priority descending, so CNBalanceReforge (Priority 1), which
+    -- pins that file to the build 344 body, registers after this entry (Priority 10) and would silently win.
+    -- global/BotMotion.lua was a build 344 fork - it used none of the symbols build 345 added - and the parts
+    -- of it that other bishop files depend on (bot.overridePathing, bot.offNavMesh, motion.shouldCrouch) were
+    -- merged into lua/CNBalance/344Reforge/bots/BotMotion.lua, so the fork was deleted here rather than kept as
+    -- an unhooked copy. When bishop comes down from upstream, re-diff its global/BotMotion.lua against that
+    -- file. Do not re-add this hook: the slot belongs to the pin, and the modded path is gone.
     {
       vanilla = "lua/bots/BrainSenses.lua",
       modded = {"lua/bishop/global/BrainSenses.lua"},
@@ -196,6 +199,11 @@ if Server then
         "lua/bishop/alien/onos/OnosObjectives.lua",
         "lua/bishop/alien/onos/OnosSenses.lua"
       },
+      mode = "post"
+    },
+    {
+      vanilla = "lua/bots/PlayerBrain.lua",
+      modded = {"lua/bishop/global/PlayerBrain.lua"},
       mode = "post"
     },
     {

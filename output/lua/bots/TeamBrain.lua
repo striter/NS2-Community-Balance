@@ -198,6 +198,10 @@ function TeamBrain:Initialize(label, teamNumber)
     --dumb lifo for damage-alerts, Bots can dip into this data for potential targets/goals
     self.teamAlerts = {}
 
+    self.lastSkillUpdate = 0
+    self.enemyHumanSkill = 0
+    self.adaptiveSkillTier = nil
+
 end
 
 function TeamBrain:Reset()
@@ -218,6 +222,9 @@ function TeamBrain:Reset()
     self.locationMemories[kTeam1Index]:Clear()
     self.locationMemories[kTeam2Index]:Clear()
     self.initialTechPointLoc = nil
+    self.lastSkillUpdate = 0
+    self.enemyHumanSkill = 0
+    self.adaptiveSkillTier = nil
 end
 
 function TeamBrain:OnBeginFrame()
@@ -782,6 +789,77 @@ function TeamBrain:GetIsClientSoundAudible(soundOrigin)
     return false
 end
 
+local kSkillUpdateTime = 10
+local kRubberBandWindow = 60
+local kRubberBandMinKills = 6
+local kRubberBandEarlyUntil = 300
+local kRubberBandEarlyWindow = 30
+local kRubberBandEarlyMinKills = 4
+local kRubberBandLow = 0.75
+local kRubberBandHigh = 1 / kRubberBandLow
+
+function TeamBrain:UpdateSkillTier(time)
+
+    local rules = GetGamerules()
+    if not rules then return end
+
+    local enemyTeam = GetEnemyTeamNumber(self.teamNumber)
+
+    self.enemyHumanSkill = 0
+    local ranking = rules.playerRanking
+    if ranking then
+        ranking:UpdatePlayerSkills()
+        local sum, n = 0, 0
+        for _, skill in ipairs(ranking.playerSkills and ranking.playerSkills[enemyTeam] or {}) do
+            if skill > 0 then
+                sum, n = sum + skill, n + 1
+            end
+        end
+        if n > 0 then
+            self.enemyHumanSkill = sum / n
+        end
+    end
+
+    local ourTeam = rules:GetTeam(self.teamNumber)
+    local theirTeam = rules:GetTeam(enemyTeam)
+    local ourKills = ourTeam and ourTeam:GetKills() or 0
+    local theirKills = theirTeam and theirTeam:GetKills() or 0
+
+    if not self.adaptiveSkillTier or self.enemyHumanSkill > 0 then
+        local skill = self.enemyHumanSkill > 0 and self.enemyHumanSkill or (rules.gameInfo and rules.gameInfo:GetAveragePlayerSkill() or 0)
+        self.adaptiveSkillTier = Clamp(GetPlayerSkillTier(skill, false, nil, false), 1, 7)
+        self.rubberBandTime = time
+        self.rubberBandOurKills = ourKills
+        self.rubberBandTheirKills = theirKills
+        return
+    end
+
+    local early = time - (rules:GetGameStartTime() or time) < kRubberBandEarlyUntil
+    local window = early and kRubberBandEarlyWindow or kRubberBandWindow
+    local minKills = early and kRubberBandEarlyMinKills or kRubberBandMinKills
+
+    if self.rubberBandTime + window <= time then
+        local dOurs = ourKills - self.rubberBandOurKills
+        local dTheirs = theirKills - self.rubberBandTheirKills
+        if dOurs + dTheirs >= minKills then
+            local ratio = (dOurs + 1) / (dTheirs + 1)
+            if ratio < kRubberBandLow then
+                self.adaptiveSkillTier = math.min(7, self.adaptiveSkillTier + 1)
+            elseif ratio > kRubberBandHigh then
+                self.adaptiveSkillTier = math.max(1, self.adaptiveSkillTier - 1)
+            end
+        end
+        self.rubberBandTime = time
+        self.rubberBandOurKills = ourKills
+        self.rubberBandTheirKills = theirKills
+    end
+
+end
+
+function TeamBrain:GetBotSkillTier()
+    return gSkillTierOverride or self.adaptiveSkillTier or 1
+end
+
 --TODO Experiment with instead of all the expensive GetEntities in a loop...hook up PerceiverMixin, and fetch all teammates parsing out
 --their "perceived" entities? Would be faster, but would require a few extra checks.
 function TeamBrain:Update()
@@ -792,6 +870,11 @@ function TeamBrain:Update()
     -- end
 
     local time = Shared.GetTime()
+
+    if (self.lastSkillUpdate or 0) + kSkillUpdateTime < time then
+        self.lastSkillUpdate = time
+        self:UpdateSkillTier(time)
+    end
 
     do PROFILE("TeamBrain:Update - GatherBots")
     -- Update our knowledge of player bots (do this each update to deal with bots being removed mid-game)

@@ -56,13 +56,9 @@ debug.appendtoenum(kTechId, "Knife")
 debug.appendtoenum(kTechId, "SubMachineGun")
 debug.appendtoenum(kTechId, "Revolver")
 debug.appendtoenum(kTechId, "LightMachineGun")
-debug.appendtoenum(kTechId, "LightMachineGunAcquire")
 
 --Upgrades
-debug.appendtoenum(kTechId, "LightMachineGunUpgrade")
 debug.appendtoenum(kTechId, "CombatVest")
-debug.appendtoenum(kTechId, "ArmorPlate")
-debug.appendtoenum(kTechId, "LaserAttachment")
 
 debug.appendtoenum(kTechId, "CombatBuilder")
 debug.appendtoenum(kTechId, "DropCombatBuilder")

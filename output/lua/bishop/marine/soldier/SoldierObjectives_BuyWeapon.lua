@@ -9,6 +9,7 @@ Script.Load("lua/bishop/marine/soldier/Weapons.lua")
 Bishop.debug.FileEntry(debug.getinfo(1, "S"))
 
 local GetDistanceToTouch = GetDistanceToTouch
+local GetTime = Shared.GetTime ---@type function
 local IsValid = IsValid
 local LookupTechData = LookupTechData
 local random = math.random
@@ -20,6 +21,7 @@ local Log = Bishop.debug.WeaponsLog
 
 local kAbundantRes = 60 -- Expendable resources regardless of desired weapon.
 local kRailgunProbability = 0.15 -- Probability to pick Railgun over Minigun.
+local kNoteRepeat = 15 -- Seconds before the same note may be logged again.
 
 local kBuildingSenses = {
   [kTechId.Shotgun] = "ent_armory_nearestBuilt",
@@ -63,6 +65,52 @@ local kUsePositions = {
   Vector(-kUseDistance, 0, 0)
 }
 
+---Logs one line per change of reason, so a blocked purchase does not flood the log.
+---@param brain PlayerBrain
+---@param marine Player
+---@param reason string
+---@param detail string?
+local function NoteBlocked(brain, marine, reason, detail)
+  if not kDebug then
+    return
+  end
+
+  local time = GetTime()
+  if brain.weaponBuyBlock == reason
+      and time - (brain.weaponBuyNoteTime or 0) < kNoteRepeat then
+    return
+  end
+  brain.weaponBuyBlock = reason
+  brain.weaponBuyNoteTime = time
+
+  if kDebug then
+    Log("%s skipped weapon buy: %s%s", marine:GetName(), reason, detail or "")
+  end
+end
+
+---Periodic note taken while the objective is considered, so an empty log can be
+---told apart from a purchase that keeps being refused.
+---@param brain PlayerBrain
+---@param marine Player
+---@param purchase TechId
+---@param resources number
+local function NoteConsidered(brain, marine, purchase, resources)
+  if not kDebug then
+    return
+  end
+
+  local time = GetTime()
+  if brain.weaponBuyHeartbeat and time - brain.weaponBuyHeartbeat < kNoteRepeat then
+    return
+  end
+  brain.weaponBuyHeartbeat = time
+
+  if kDebug then
+    Log("%s considering weapon buy: want %s, res %s", marine:GetName(),
+      kTechId[purchase], string.format("%.1f", resources))
+  end
+end
+
 ---Sends a marine to purchase a weapon.
 ---@param move Move
 ---@param bot Bot
@@ -92,8 +140,26 @@ local function PerformBuyWeapon(move, bot, brain, marine, action)
     local motion = bot:GetMotion()
     motion:SetDesiredMoveTarget()
     motion:SetDesiredViewTarget(building:GetEngagementPoint())
+
+    -- ProcessBuyAction only plays a sound when it refuses, so the resource delta
+    -- and the held weapon are what show whether the purchase actually happened.
+    -- An exo purchase also replaces the player entity.
+    local marineName = marine:GetName()
+    local resourcesBefore = marine:GetResources()
     marine:ProcessBuyAction({action.techId})
     bot.desiredWeapon = kTechId.None
+
+    if kDebug then
+      local buyer = bot:GetPlayer() or marine
+      local held = IsValid(buyer) and buyer:GetWeaponInHUDSlot(1)
+      Log("%s bought %s: res %s -> %s, replaced=%s, brainOnNew=%s, holding %s",
+        marineName, kTechId[action.techId], string.format("%.1f", resourcesBefore),
+        string.format("%.1f", IsValid(buyer) and buyer:GetResources() or -1),
+        tostring(buyer ~= marine),
+        tostring(IsValid(buyer) and buyer.botBrain ~= nil),
+        held and kTechId[held:GetTechId()] or "none")
+    end
+
     return true
   end
 end
@@ -103,11 +169,16 @@ end
 ---@param brain MarineBrain
 ---@param marine Player
 ---@param action ActionBuy
----@return boolean?
+---@return boolean
 local function ValidateBuyWeapon(bot, brain, marine, action)
   if not IsValid(action.building) or not action.building:GetIsAlive() then
+    if kDebug then
+      Log("%s dropped buy of %s: building gone", marine:GetName(),
+        kTechId[action.techId])
+    end
     return false
   end
+  return true
 end
 
 ---Handles decision-making for weapon purchases.
@@ -131,21 +202,31 @@ function Bishop.marine.soldier.objectives.BuyWeapon(bot, brain, marine)
   end
 
   local purchase = kClawLayouts[bot.desiredWeapon] or bot.desiredWeapon
-  local building = brain:GetSenses():Get(kBuildingSenses[purchase]).entity
+  local senses = brain:GetSenses()
+  local senseKey = kBuildingSenses[purchase]
+  if not senseKey then
+    NoteBlocked(brain, marine, "no building sense for tech",
+      string.format(" (%s)", kTechId[purchase]))
+    return kNilAction
+  end
+
+  local building = senses:Get(senseKey).entity
   local resources = marine:GetResources()
   local techTree = GetTechTree(marine:GetTeamNumber())
+  NoteConsidered(brain, marine, purchase, resources)
 
   -- Rather than hoarding resources for a tech that isn't unlocked, fall back to
   -- a shotgun for the team.
+  local fallbackAt = kAbundantRes - bot.buyTemptation
   if purchase ~= kTechId.Shotgun
-      and resources >= kAbundantRes - bot.buyTemptation then
+      and resources >= fallbackAt then
 
     local techUnlocked = techTree
         and techTree:GetTechAvailable(purchase)
 
     if not building or not techUnlocked then
       purchase = kTechId.Shotgun
-      building = brain:GetSenses():Get(kBuildingSenses[purchase]).entity
+      building = senses:Get(kBuildingSenses[purchase]).entity
     end
   end
 
@@ -169,12 +250,35 @@ function Bishop.marine.soldier.objectives.BuyWeapon(bot, brain, marine)
     jetpackOffset = LookupTechData(kTechId.Jetpack, kTechDataCostKey)
   end
 
-  if not building or not techTree
-      or not techTree:GetTechAvailable(purchase)
-      or resources < LookupTechData(purchase, kTechDataCostKey)
-        + jetpackOffset then
+  if not building then
+    NoteBlocked(brain, marine, "no building", string.format(
+      " (%s, %d armory, %d adv armory)", kTechId[purchase],
+      #(senses:Get("ent_armories_built") or {}),
+      #(senses:Get("ent_advArmories_built") or {})))
     return kNilAction
   end
+
+  if not techTree then
+    NoteBlocked(brain, marine, "no tech tree", string.format(" (%s)", kTechId[purchase]))
+    return kNilAction
+  end
+
+  if not techTree:GetTechAvailable(purchase) then
+    NoteBlocked(brain, marine, "tech unavailable", string.format(
+      " (%s, %d adv armory)", kTechId[purchase],
+      #(senses:Get("ent_advArmories_built") or {})))
+    return kNilAction
+  end
+
+  local cost = LookupTechData(purchase, kTechDataCostKey) + jetpackOffset
+  if resources < cost then
+    NoteBlocked(brain, marine, "not enough resources", string.format(
+      " (%s %.1f/%.1f, fallback at %.0f)", kTechId[purchase], resources, cost,
+      fallbackAt))
+    return kNilAction
+  end
+
+  brain.weaponBuyBlock = nil
 
   return {
     name = "BuyWeapon",

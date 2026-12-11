@@ -106,7 +106,7 @@ function Railgun:PostDoDamage(target, damage)
             local steamId = parent and parent:GetSteamId()
 
             StatsUI_AddAccuracyStat(steamId, self:GetTechId(), numTargets > 0, isOnos, parent:GetTeamNumber())
-            GetBotAccuracyTracker():AddAccuracyStat(parent:GetClient(), numTargets > 0, kBotAccWeaponGroup.Bullets)
+            GetBotAccuracyTracker():AddAccuracyStat(parent:GetClient(), numTargets > 0, kBotAccWeaponGroup.ExoRailgun)
 
             self.hitOnos = false
             self.numTargets = 0
@@ -200,6 +200,10 @@ end
 
 function Railgun:GetChargeAmount()
     return self.railgunAttacking and math.min(1, (Shared.GetTime() - self.timeChargeStarted) / kChargeTime) or 0
+end
+
+function Railgun:GetIsReadyToFire()
+    return self:GetChargeAmount() >= 1
 end
 
 local function TriggerSteamEffect(self, player)

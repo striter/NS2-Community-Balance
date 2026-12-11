@@ -5,7 +5,7 @@
 ------------------------------------------
 class "BrainSenses"
 
--- Chatnachrichtenzähler
+-- report throttling tables for the location chat warnings, read by the loose bots/*_Brain_Data files
 gLastAlienReports = gLastAlienReports or {}
 gLastMarineReports = gLastMarineReports or {}
 

@@ -1,0 +1,4 @@
+modEntry = {
+    FileHooks = "lua/CNBalance/344Reforge/FileHooks.lua",
+    Priority = 1
+}

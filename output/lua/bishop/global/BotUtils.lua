@@ -52,8 +52,11 @@ end
 -- location volumes "NanoGrid" and the minimap name "Nanogrid". It's still
 -- better than editing the entire map.
 
-function GetBotWalkDistance(botOrPos, targetOrPos, locationHint)
+function GetBotWalkDistance(botOrPos, targetOrPos, locationHint, botLocationHint)
   local locationName, position = GetLocationNameAndPosition(botOrPos)
+  if botLocationHint then
+    locationName = botLocationHint
+  end
   local targetLocationName, targetPosition = GetLocationNameAndPosition(
     targetOrPos, locationHint)
 

@@ -5,10 +5,14 @@ Script.Load("lua/Table.lua")
 Script.Load("lua/bots/BotUtils.lua")
 Script.Load("lua/bots/LocationGraph.lua")
 
+Script.Load("lua/bishop/BishopUtility.lua")
+Script.Load("lua/bishop/lib/Entity.lua")
+
 Script.Load("lua/bishop/global/SharedBotSenses.lua")
 
 Bishop.debug.FileEntry(debug.getinfo(1, "S"))
 
+local GetClosestEntityTo = Bishop.lib.entity.GetClosestEntityTo
 local GetEnemyTeamNumber = GetEnemyTeamNumber
 local GetEntitiesForTeam = GetEntitiesForTeam
 local GetLocationGraph = GetLocationGraph
@@ -104,10 +108,32 @@ local function Ent_PhaseGates(senses, marine)
 end
 
 ---@param senses BrainSenses
+---@param marine Entity
+local function Ent_ProtoLabs(senses, marine)
+  return GetEntitiesForTeam("PrototypeLab", marine:GetTeamNumber())
+end
+
+---@param senses BrainSenses
+---@param marine Entity
+local function Ent_ProtoLabs_Built(senses, marine)
+  local builtFilter = Lambda [=[args ent; ent:GetIsBuilt()]=]
+  return FilterEntitiesArray(senses:Get("ent_protoLabs"), builtFilter)
+end
+
+---@param senses BrainSenses
+---@param marine Entity
+local function Ent_ProtoLab_NearestBuilt(senses, marine)
+  return GetClosestEntityTo(marine, senses:Get("ent_protoLabs_built"))
+end
+
+---@param senses BrainSenses
 function Bishop.marine.PopulateSharedSenses(senses)
   Bishop.global.PopulateSharedBotSenses(senses)
 
   senses:Add("ent_phaseGates", Ent_PhaseGates)
+  senses:Add("ent_protoLabs", Ent_ProtoLabs)
+  senses:Add("ent_protoLabs_built", Ent_ProtoLabs_Built)
+  senses:Add("ent_protoLab_nearestBuilt", Ent_ProtoLab_NearestBuilt)
   senses:Add("idealResourceNode", IdealResourceNode)
 end
 

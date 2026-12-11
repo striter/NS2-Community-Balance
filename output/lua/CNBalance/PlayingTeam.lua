@@ -220,7 +220,7 @@ local function extGetIsResearchRelevant(techId)
         --relevantResearchIds[kTechId.MilitaryProtocol] = 1
         --
         --relevantResearchIds[kTechId.StandardSupply] = 1
-        --relevantResearchIds[kTechId.LightMachineGunUpgrade] = 1
+        --relevantResearchIds[kTechId.CombatVest] = 1
         --relevantResearchIds[kTechId.DragonBreath] = 1
         --relevantResearchIds[kTechId.CannonTech] = 1
 

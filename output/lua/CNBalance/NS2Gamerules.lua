@@ -419,4 +419,18 @@
 
          return not commandStructure:GetTeam():GetHasCommander()
      end
+
+     -- PlayerRanking_Server.lua is left unpinned, so the build 345 body runs and caches the chair nominee's
+     -- ServerClient in PlayerRanking.nominatedCommander.  The pinned build 344 NS2Gamerules:OnClientDisconnect
+     -- never drops that entry, so once the commander bot is disconnected above the table holds a dead handle,
+     -- and the next hive login throws on previous:GetControllingPlayer() before CommandStructure:LoginPlayer
+     -- can assign self.commanderId - the hive stays occupied with commanderId -1 and retries every tick.
+     -- Same forwarding build 345 does at the top of its OnClientDisconnect, kept out of the pinned body.
+     local function ClearCommanderNomineeOnDisconnect(client)
+         local gameRules = GetGamerules()
+         if gameRules and gameRules.playerRanking and gameRules.playerRanking.OnClientDisconnect then
+             gameRules.playerRanking:OnClientDisconnect(client)
+         end
+     end
+     Event.Hook("ClientDisconnect", ClearCommanderNomineeOnDisconnect)
  end

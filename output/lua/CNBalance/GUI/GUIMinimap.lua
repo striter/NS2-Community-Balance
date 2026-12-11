@@ -27,6 +27,9 @@ kBlipActivityUpdateInterval[kMinimapActivity.High] = 0.001
 GUIMinimap.kUpdateIntervalMultipler = 1
 GUIMinimap.kToggleMap = GetAdvancedOption("minimaptoggle") == 1
 
+GUIMinimap.kFogBlipsOptionKey = "fogofwar_enabled"
+GUIMinimap.kFogBlipsEnabled = Client.GetOptionBoolean(GUIMinimap.kFogBlipsOptionKey, true)
+
 -- the model that mappers use to configure minimap_extents has extents of +/- this number.
 local kMinimapExtentsModelScaleFactor = 0.239246666431427;
 local kMinimapShowPlayerNames = true
@@ -783,6 +786,11 @@ function GUIMinimap:UpdateBlipActivity()
             addBlip = diff:GetLengthSquared() < self.updateRadiusSquared
         end
 
+        if addBlip and entity.isFogOfWarMapBlip and not GUIMinimap.kFogBlipsEnabled then
+            self:RemoveEntityIcon(id)
+            addBlip = false
+        end
+
         if addBlip then
             local icon = self.iconMap:Get(id)
             if not icon then
@@ -1380,6 +1388,48 @@ function GUIMinimap:CheckMinimapConnectionTextures()
     end
 end
 
+function GUIMinimap:GetPlayerTeam()
+    if self.playerTeam == nil then
+        self:UpdatePlayerTeam()
+    end
+    return self.playerTeam
+end
+
+function GUIMinimap:UpdatePlayerTeam()
+    local player = Client.GetLocalPlayer()
+
+    -- need to recalc the player team because it may have changed
+    -- maybe smarter to rebuild gui scripts on team change...
+    local playerTeam = player:GetTeamNumber()
+    if playerTeam == kMarineTeamType then
+        playerTeam = kMinimapBlipTeam.Marine
+    elseif playerTeam == kAlienTeamType then
+        playerTeam = kMinimapBlipTeam.Alien
+    end
+    self.playerTeam = playerTeam
+end
+
+local function OnToggleFogBlips(value)
+
+    if value == nil then
+        Shared.Message("Client fog-of-war is currently " .. (GUIMinimap.kFogBlipsEnabled and "enabled" or "disabled"))
+        return
+    end
+
+    GUIMinimap.kFogBlipsEnabled = value == "1" or value == "true"
+    Client.SetOptionBoolean(GUIMinimap.kFogBlipsOptionKey, GUIMinimap.kFogBlipsEnabled)
+    Shared.Message("Setting client fog-of-war to " .. (GUIMinimap.kFogBlipsEnabled and "1" or "0") .. " (saved to config)")
+
+    local minimap = ClientUI.GetScript("GUIMinimapFrame")
+    if minimap then
+        minimap:ResetAll()
+        minimap.nextActivityUpdateTime = 0
+    end
+
+end
+
+Event.Hook("Console_fog", OnToggleFogBlips)
+
 function GUIMinimap:Update(deltaTime)
 
     if self.background:GetIsVisible() then
@@ -1389,15 +1439,7 @@ function GUIMinimap:Update(deltaTime)
         local now = Shared.GetTime()
         local player = Client.GetLocalPlayer()
 
-        -- need to recalc the player team because it may have changed
-        -- maybe smarter to rebuild gui scripts on team change...
-        local playerTeam = player:GetTeamNumber()
-        if playerTeam == kMarineTeamType then
-            playerTeam = kMinimapBlipTeam.Marine
-        elseif playerTeam == kAlienTeamType then
-            playerTeam = kMinimapBlipTeam.Alien
-        end
-        self.playerTeam = playerTeam
+        self:UpdatePlayerTeam()
 
         self.playerOrigin = player:GetOrigin()
 

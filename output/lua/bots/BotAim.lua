@@ -31,6 +31,8 @@ BotAim.kAimDebuffDurationMin = 0.1
 BotAim.kAimDebuffDurationMax = 0.4
 BotAim.kTargetAcquisitionDelayMin = 0.185
 BotAim.kTargetAcquisitionDelayMax = 0.325
+BotAim.kReacquireWindow = 1.5
+BotAim.kReacquireDelayScale = 0.3
 
 -- Lose x percent of accuracy per meter target is from us.
 BotAim.kDistanceDebuffPerMeter = 0.15 --orginal 0.25 -- -10% max (40 meters)
@@ -41,38 +43,31 @@ BotAim.kMinAccuracyTime = 0.125 --orginal 0.125
 
 -- Accuracy thresholds by weapon group
 -- Each weapon group holds a table of tiered accuracy percents
--- 1 through 7, so "rookie" is never accounted for here.
+-- Tiers 1 through 7 come out of GetServerSkillTier; only the botskilltier override reaches tier 8,
+-- where the marine rows rise further and the alien rows repeat tier 7.
 --
 -- Use BotAim:GetAccuracyGoal to get the correct accuracy value
 BotAim.kAccuracies =
 {   
-    [kBotAccWeaponGroup.Bullets] = { 14.5, 16.5, 21, 25, 28.5, 34, 38.5 },--orginal
-    --[kBotAccWeaponGroup.Bullets] = { 18.5, 20.5, 23, 26, 29.5, 34, 38.5 }, --zug gut????
+    [kBotAccWeaponGroup.Bullets] = { 15, 17, 19, 25, 28, 30, 32, 42 },
 
     -- These guys should be stonker
-    [kBotAccWeaponGroup.ExoMinigun] = { 25, 28, 32, 36, 40, 45, 50 },  --orginal{ 23, 25, 28, 30, 35, 39, 43 },
-    [kBotAccWeaponGroup.ExoRailgun] = { 30, 35, 40, 45, 50, 55, 60 }, --orignal{ 25, 28, 30, 32, 35, 39, 43 },
+    [kBotAccWeaponGroup.ExoMinigun] = { 22, 25, 28, 31, 34, 37, 39, 40 },
+    [kBotAccWeaponGroup.ExoRailgun] = { 24, 27, 30, 33, 35, 37, 39, 40 },
 
-    -- Similar to "bullets", but caps off in higher tiers
-    --[kBotAccWeaponGroup.LerkSpikes] = { 14.5, 16.5, 21, 25, 28.5, 28.5, 28.5 },--orginal
-    [kBotAccWeaponGroup.LerkSpikes] = { 20, 24.5, 29, 32, 35, 38, 42 },
+    [kBotAccWeaponGroup.LerkSpikes] = { 50, 55, 60, 65, 70, 75, 80, 80 },
 
-    --[kBotAccWeaponGroup.Spit] = { 13.5, 15, 18.5, 21.1, 25.1, 31.1, 41.1 },--orginal
-    [kBotAccWeaponGroup.Spit] = { 20, 25, 29, 34, 39, 44, 50 },
+    [kBotAccWeaponGroup.Spit] = { 13.5, 15, 18.5, 21.1, 25.1, 31.1, 41.1, 41.1 },
       
     --TODO Add Fade and Onos weapons
 
-    --[kBotAccWeaponGroup.Melee] = --{ 25, 28, 32, 38, 42, 48, 55 },--orginal
-    [kBotAccWeaponGroup.Melee] = { 31, 35, 38, 41, 44, 54, 61 },
+    [kBotAccWeaponGroup.Melee] = { 25, 28, 32, 38, 42, 48, 55, 55 },
 
-    --[kBotAccWeaponGroup.Swipe] = { 28, 32, 38, 42, 48, 55, 62 },--orginal
-    [kBotAccWeaponGroup.Swipe] = { 42, 52, 64, 71, 79, 85, 92 },
+    [kBotAccWeaponGroup.Swipe] = { 28, 32, 38, 42, 48, 55, 62, 62 },
 
-    --[kBotAccWeaponGroup.BiteLeap] = { 11, 13, 15, 18.5, 25, 32, 45 },orginal
-    [kBotAccWeaponGroup.BiteLeap] = { 15, 18.5, 25, 32, 45, 50, 55 },
+    [kBotAccWeaponGroup.BiteLeap] = { 11, 13, 15, 18.5, 25, 32, 45, 45 },
 
-    --[kBotAccWeaponGroup.LerkBite] = { 15, 20, 25, 30, 35, 40, 60 },--orginal
-    [kBotAccWeaponGroup.LerkBite] = { 25, 29, 35, 40, 50, 60, 75 }
+    [kBotAccWeaponGroup.LerkBite] = { 50, 55, 60, 65, 70, 75, 80, 80 }
 
     -- [kBotAccWeaponGroup.Parasite]
 
@@ -106,6 +101,16 @@ BotAim.kDistanceAffectedWeaponGroups = set
     --TODO Add bile?
 }
 
+BotAim.kMeleeWeaponGroups = set
+{
+    kBotAccWeaponGroup.Melee,
+    kBotAccWeaponGroup.BiteLeap,
+    kBotAccWeaponGroup.LerkBite,
+    kBotAccWeaponGroup.Swipe,
+}
+
+BotAim.kMeleeAimDistance = 3.0
+
 -- Map of classnames -> direction vecs of where to miss on that class
 BotAim.kMissDirections =
 {
@@ -117,6 +122,8 @@ BotAim.kMissDirections =
     ["Gorge"] = Vector(0, 1, 0),
     ["Lerk"]  = Vector(0, -1, 0),
     ["Fade"]  = Vector(1, 0, 0),
+    ["Prowler"] = Vector(0, 1, 0),
+    ["Drifter"] = Vector(0, 1, 0),
     ["Onos"]  = Vector(0.5, 0, 0), -- Onos should be 100% accuracy  ....should it?
     ["Embryo"] = Vector(0, 1, 0),
 }
@@ -124,26 +131,19 @@ BotAim.kMissDirections =
 -- Map of classnames -> speed modifiers for bot movements
 BotAim.kBotTurnSpeeds =
 {
-    ["Default"] = 1.8,
-    ["Marine"] = 1.8,
-    ["JetpackMarine"] = 2.1,
-    ["Exo"] = 3.8,
-    ["Skulk"] = 1.9,
-    ["Gorge"] = 1.5,
-    ["Lerk"] = 2.5,
-    ["Fade"] = 2.3,
-    ["Onos"] = 1.5, -- extra hinzugefügt
-}
---[[{
     ["Default"] = 1.0,
     ["Marine"] = 1.0,
     ["JetpackMarine"] = 1.2,
     ["Exo"] = 1.0,
-    ["Skulk"] = 1.1,
+    ["Skulk"] = 1.8,
     ["Gorge"] = 1.0,
     ["Lerk"] = 1.5,
     ["Fade"] = 1.8,
-}--]] --orginal Werte
+    ["Prowler"] = 1.0,
+    ["Drifter"] = 1.0,
+    ["DevouredPlayer"] = 1.0,
+    ["Onos"] = 1.0, -- extra hinzugefÃ¼gt
+}
 
 function BotAim:Initialize(owner)
     self.owner = owner
@@ -153,13 +153,14 @@ function BotAim:Initialize(owner)
     self.targetFirstPosTime = 0
     self.aimDebuffEndTime = 0
     self.aimDebuffType = kAimDebuffState.None
-    self.aimTurnRate = 3.5 --orginal 1.0
+    self.aimTurnRate = 1.0
 
     -- Target Acquisition Delay
     self.targetAcqEndTime = 0
 
     self.lastTrackTime = Shared.GetTime()
     self.targetTrack = {}
+    self.targetLastTracked = setmetatable({}, { __mode = "k" })
 
     self.timeLastAimState = 0
     self.missing = false -- Should miss target or not
@@ -179,7 +180,7 @@ function BotAim:Clear()
     self.targetFirstPosTime = 0
     self.aimDebuffEndTime = 0
     self.aimDebuffType = kAimDebuffState.None
-    self.aimTurnRate = 1.5 --orginal 1.0
+    self.aimTurnRate = 1.0
 
     self.targetAcqEndTime = 0
 
@@ -235,9 +236,10 @@ end
 function BotAim:GetAccuracyGoal(weaponGroup)
 
     local idealAccuracy = self.kMaximumAccuracy
-    if self.kAccuracies[weaponGroup] then
+    local accuracies = self.kAccuracies[weaponGroup]
+    if accuracies then
         local serverSkillTier = self:GetServerSkillTier()
-        idealAccuracy = self.kAccuracies[weaponGroup][serverSkillTier]
+        idealAccuracy = accuracies[math.min(serverSkillTier, #accuracies)]
     end
 
     if not self.target then return idealAccuracy end
@@ -266,8 +268,9 @@ function BotAim:UpdateAim(target, targetAimPoint, weaponGroup)
 
         local isPanicDistance = playerEyePos:GetDistanceSquared(targetAimPoint) <= BotAim.panicDistSquared
         local pointInCone = IsPointInCone(targetAimPoint, playerEyePos, player:GetViewCoords().zAxis, self.viewAngle)
+        local isMeleeRange = self:GetIsMeleeAim(weaponGroup, targetAimPoint)
 
-        if isPanicDistance or pointInCone then
+        if isPanicDistance or pointInCone or isMeleeRange then
             return BotAim_UpdateAim(self, target, targetAimPoint, weaponGroup)
         end
 
@@ -276,6 +279,18 @@ function BotAim:UpdateAim(target, targetAimPoint, weaponGroup)
     -- try to view the target anyways, even though we can't directly see it
     self.owner:GetMotion():SetDesiredViewTarget( targetAimPoint )
     return false
+
+end
+
+function BotAim:GetIsMeleeAim(weaponGroup, targetAimPoint)
+
+    if not BotAim.kMeleeWeaponGroups[weaponGroup] then return false end
+
+    local player = self.owner:GetPlayer()
+    local playerEyePos = player and player:GetEyePos()
+    if not playerEyePos then return false end
+
+    return playerEyePos:GetDistanceSquared(targetAimPoint) <= BotAim.kMeleeAimDistance * BotAim.kMeleeAimDistance
 
 end
 
@@ -289,8 +304,18 @@ function BotAim_UpdateAim(self, target, targetAimPoint, weaponGroup)
 
         if isNewTarget then
             GetBotAccuracyTracker():EndEncounter(self.owner:GetClient())
-            self.targetAcqEndTime = now + self:GetTargetAcquisitionDelay()
+
+            local lastTracked = self.targetLastTracked[target]
+            local delay = self:GetTargetAcquisitionDelay()
+            if lastTracked and now - lastTracked < self.kReacquireWindow then
+                delay = delay * self.kReacquireDelayScale
+            end
+            self.targetAcqEndTime = now + delay
         end
+    end
+
+    if target then
+        self.targetLastTracked[target] = now
     end
 
     self:UpdateAimDebuff(weaponGroup, now, target)
@@ -301,7 +326,7 @@ function BotAim_UpdateAim(self, target, targetAimPoint, weaponGroup)
     if player and player.GetIsInCombat and player:GetIsInCombat() then
         self.aimTurnRate = BotAim.kBotTurnSpeeds[className]
     else
-        self.aimTurnRate = 1.5 --orginal 1.0
+        self.aimTurnRate = 1.0
     end
 
     self.lastTrackTime = now
@@ -309,7 +334,11 @@ function BotAim_UpdateAim(self, target, targetAimPoint, weaponGroup)
     table.insert(self.targetTrack, { targetAimPoint, now, target} )
     local aimPoint = BotAim_GetAimPoint(self, now, targetAimPoint, weaponGroup)
 
-    self.owner:GetMotion():SetDesiredViewTarget( aimPoint )
+    if self:GetIsMeleeAim(weaponGroup, targetAimPoint) then
+        self.owner:GetMotion():SetDesiredViewTarget( aimPoint or targetAimPoint, true )
+    else
+        self.owner:GetMotion():SetDesiredViewTarget( aimPoint )
+    end
 
     -- Try to track target always, but only fire if we "acquire target",
     -- which is just to similuate more human reaction times.
@@ -353,28 +382,50 @@ function BotAim:UpdateAimPenaltyTracking(now)
     self.targetFirstPosTime = now
 end
 
-function BotAim:GetServerSkillTier()
+BotAim.kTierSkill = { 150, 525, 1075, 1750, 2500, 3500, 4600, 5500 }
+
+function BotAim:GetSkillSource()
 
     if gSkillTierOverride then
-        return gSkillTierOverride
+        return self.kTierSkill[gSkillTierOverride], gSkillTierOverride
+    end
+
+    local player = self.owner:GetPlayer()
+    local teamNumber = player and HasMixin(player, "Team") and player:GetTeamNumber()
+    if teamNumber == kTeam1Index or teamNumber == kTeam2Index then
+        local teamBrain = GetTeamBrain(teamNumber)
+        if teamBrain then
+            if (teamBrain.enemyHumanSkill or 0) > 0 then
+                return teamBrain.enemyHumanSkill, Clamp(GetPlayerSkillTier(teamBrain.enemyHumanSkill, false, nil, false), 1, 7)
+            end
+            if teamBrain.adaptiveSkillTier then
+                return self.kTierSkill[teamBrain.adaptiveSkillTier], teamBrain.adaptiveSkillTier
+            end
+        end
     end
 
     local gameInfoEnt = GetGameInfoEntity()
-    local serverSkill = gameInfoEnt and gameInfoEnt:GetAveragePlayerSkill()
-    local serverSkillTier = GetPlayerSkillTier(serverSkill, false, nil, false)
-    serverSkillTier = Clamp(serverSkillTier, 1, 7)
-    return serverSkillTier
+    local serverSkill = gameInfoEnt and gameInfoEnt:GetAveragePlayerSkill() or 0
+    return serverSkill, Clamp(GetPlayerSkillTier(serverSkill, false, nil, false), 1, 7)
 
 end
 
--- Adjust aim reaction times based the server's avg player skill
+function BotAim:GetServerSkillTier()
+    local _, tier = self:GetSkillSource()
+    local tierFloor = kBotSkillTierFloor
+    if tierFloor and tierFloor > tier then
+        return tierFloor
+    end
+    return tier
+end
+
+-- Adjust aim reaction times based on the skill this bot plays at
 function BotAim:GetReactionTime()
     local player = self.owner:GetPlayer()
     if not player then return end
 
     local reducedReaction = self.owner.aimAbility * 0.1
-    local gameInfoEnt = GetGameInfoEntity()
-    local serverSkill = gameInfoEnt and gameInfoEnt:GetAveragePlayerSkill() -- Todo: Use enemy's team skill instead
+    local serverSkill = self:GetSkillSource()
     if serverSkill then
         reducedReaction = reducedReaction * Clamp((serverSkill - 500) / 4000, -1, 1)
     end

@@ -247,7 +247,7 @@ local kTechIdStats =
         Range = 0.7,
     },
 
-    [kTechId.LightMachineGunAcquire] =
+    [kTechId.LightMachineGun] =
     {
         LifeFormDamage = 0.85,
         StructureDamage = 0.85,
@@ -402,12 +402,12 @@ local kTechIdInfo =
         Stats = GetStatsForTechId(kTechId.Revolver)
     },
 
-    [kTechId.LightMachineGunAcquire] =
+    [kTechId.LightMachineGun] =
     {
         ButtonTextureIndex = 18,
         BigPictureIndex = 16,
         Description = "LIGHTMACHINEGUN_BUYDESCRIPTION",    
-        Stats = GetStatsForTechId(kTechId.LightMachineGunAcquire)
+        Stats = GetStatsForTechId(kTechId.LightMachineGun)
     },
 
     [kTechId.SubMachineGun] =
@@ -989,7 +989,7 @@ function GUIMarineBuyMenu:CreateArmoryUI()
     self:_InitializeWeaponGroup(weaponGroupBottomLeft, x4ButtonPositions,
     {
         kTechId.Shotgun,
-        kTechId.LightMachineGunAcquire,
+        kTechId.LightMachineGun,
         kTechId.HeavyMachineGun,
         kTechId.Flamethrower,
     })
@@ -1266,9 +1266,12 @@ function GUIMarineBuyMenu:_CreateRightSide(startPos,bigPicOffset)
 
     self.bigPicture = self:CreateAnimatedGraphicItem()
     if not bigPicOffset then
+        -- The prototype lab suit art lands on top of the description column, so slide the picture
+        -- right into the empty part of the panel. Weapon cache keeps the original x.
+        local bigPicturePositionX = self.hostStructure:isa("PrototypeLab") and 70 or 0
         self.bigPicture:AddAsChildTo(self.rightSideRoot)
         self.bigPicture:SetAnchor(GUIItem.Left,GUIItem.Top)
-        self.bigPicture:SetPosition(Vector(0, y, 0))
+        self.bigPicture:SetPosition(Vector(bigPicturePositionX, y, 0))
     else
         local pictureWidth = 651 -- armory dimensions
         local pictureHeight = 319

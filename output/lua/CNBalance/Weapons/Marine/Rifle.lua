@@ -1,7 +1,7 @@
 local baseOnInitialized = Rifle.OnInitialized
 function Rifle:OnInitialized()
     baseOnInitialized(self)
-    self.ammo = self:GetMaxClips() * self:GetClipSize()
+    self.ammo = self:GetMaxAmmo()
     self.clip = self:GetClipSize()
 end
 

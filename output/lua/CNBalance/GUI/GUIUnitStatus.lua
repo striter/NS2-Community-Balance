@@ -54,6 +54,9 @@ local kArmorBarHeight
 local kNameDefaultPos
 local kActionDefaultPos
 
+local kClipBarWidth
+local kClipBarHeight
+
 local kAmmoBarColors =
 {
     [kTechId.Rifle] = Color(0,1,1,1),            -- teal
@@ -67,6 +70,9 @@ local kAmmoBarColors =
 }
 
 local kAbilityBarColor = Color(0.65, 0.65, 0.65, 1)
+
+local kWeaponDisplayEnabled = true
+local kCommWeaponDisplayEnabled = true
 
 local function GetUnitStatusTextureCoordinates(unitStatus)
 
@@ -133,6 +139,9 @@ local function UpdateItemsGUIScale()
 
     kNameDefaultPos = GUIScale(Vector(0, 4, 0))
     kActionDefaultPos = GUIScale(Vector(0, -16, 0))
+
+    kClipBarWidth = GUIScale(130)
+    kClipBarHeight = GUIScale(4)
 end
 
 function GUIUnitStatus:Initialize()
@@ -212,6 +221,8 @@ local function GetPixelCoordsForFractionPiece(fractionStart, fractionEnd)
     return x1, y1, x2, y2
 
 end
+
+local AddWeaponClipBar, UpdateWeaponClipBar
 
 local function CreateBlipItem(self)
 
@@ -369,6 +380,8 @@ local function CreateBlipItem(self)
 
     end
 
+    AddWeaponClipBar(newBlip)
+
     newBlip.statusBg:AddChild(newBlip.HealthBarBg)
     newBlip.statusBg:AddChild(newBlip.ArmorBarBg)
     newBlip.statusBg:AddChild(newBlip.NameText)
@@ -405,6 +418,7 @@ local function UpdateBlipTeamType(blip)
 
     blip.HealthBar:SetColor(kHealthBarColors[teamType])
     blip.ArmorBar:SetColor(kArmorBarColors[teamType])
+    blip.WeaponClipBar:SetColor(kArmorBarColors[teamType])
 
 end
 
@@ -474,6 +488,8 @@ function GUIUnitStatus:UpdateUnitStatusBlip(blipIndex, localPlayerIsCommander, b
     local armorFraction = 0
     local abilityFraction = 0
     local statusFraction = 0
+    local clipFractionInWeapon = false
+    local weaponColor = false
 
     local alpha = 0
 
@@ -484,6 +500,8 @@ function GUIUnitStatus:UpdateUnitStatusBlip(blipIndex, localPlayerIsCommander, b
         abilityFraction = blipData.AbilityFraction
         statusFraction = blipData.StatusFraction
         maturityFraction = blipData.MaturityFraction
+        clipFractionInWeapon = blipData.ClipFractionInWeapon
+        weaponColor = blipData.WeaponColor
         alpha = 1
     end
 
@@ -765,6 +783,8 @@ function GUIUnitStatus:UpdateUnitStatusBlip(blipIndex, localPlayerIsCommander, b
         updateBlip.MaturityText:SetIsVisible(false)
     end
 
+    UpdateWeaponClipBar(alpha, localPlayerIsCommander, blipData, updateBlip, isEnemy, clipFractionInWeapon, hideBars, teamType, weaponColor)
+
     if GetAdvancedOption("nameplates") == 2 and blipData.IsPlayer == false then
         updateBlip.NameText:SetIsVisible(false)
         updateBlip.HintText:SetIsVisible(false)
@@ -885,8 +905,9 @@ local function FindUnitsToDisplayStatusFor(player)
     local crosshairTarget = player:GetCrossHairTarget()
     if crosshairTarget
             and HasMixin(crosshairTarget, "UnitStatus")
-            and HasMixin(crosshairTarget, "Selectable")
-            and crosshairTarget:GetIsSelectable(teamNumber) then
+            and ((HasMixin(crosshairTarget, "Selectable")
+            and crosshairTarget:GetIsSelectable(teamNumber))
+            or (player:isa("Marine") and crosshairTarget:isa("Weapon"))) then
         table.insert(result, crosshairTarget)
     end
 
@@ -950,6 +971,9 @@ function GUIUnitStatus:Update(deltaTime)
             table.insert(self.activeStatusInfo, PlayerUI_GetStatusInfoForUnit(player, unit))
         end
 
+        kWeaponDisplayEnabled = Client.GetOptionBoolean("wd_enabled", true)
+        kCommWeaponDisplayEnabled = Client.GetOptionBoolean("wd_comm_enabled", true)
+
         self:UpdateUnitStatusList(deltaTime)
 
     else
@@ -958,4 +982,92 @@ function GUIUnitStatus:Update(deltaTime)
 
     end
 
+end
+
+AddWeaponClipBar = function(newBlip)
+
+    local neutralTexture = kStatusBgTexture[kNeutralTeamType]
+    local teamType = PlayerUI_GetTeamType()
+
+    newBlip.WeaponClipBarBg = GetGUIManager():CreateGraphicItem()
+    newBlip.WeaponClipBarBg:SetAnchor(GUIItem.Middle, GUIItem.Bottom)
+    newBlip.WeaponClipBarBg:SetSize(Vector(kClipBarWidth, kClipBarHeight * 1.5, 0))
+    newBlip.WeaponClipBarBg:SetPosition(Vector(-kClipBarWidth / 2, -kClipBarHeight - GUIScale(10), 0))
+    newBlip.WeaponClipBarBg:SetTexture(neutralTexture)
+    newBlip.WeaponClipBarBg:SetColor(Color(0,0,0,0))
+    newBlip.WeaponClipBarBg:SetTexturePixelCoordinates(GUIUnpackCoords(GUIUnitStatus.kUnitStatusBarTexCoords))
+
+    newBlip.WeaponClipBar = GUIManager:CreateGraphicItem()
+    newBlip.WeaponClipBar:SetColor(kArmorBarColors[teamType])
+    newBlip.WeaponClipBar:SetSize(Vector(kClipBarWidth, kClipBarHeight * 1.5, 0))
+    newBlip.WeaponClipBar:SetTexture(neutralTexture)
+    newBlip.WeaponClipBar:SetTexturePixelCoordinates(GUIUnpackCoords(GUIUnitStatus.kUnitStatusBarTexCoords))
+    newBlip.WeaponClipBar:SetBlendTechnique(GUIItem.Add)
+    newBlip.WeaponClipBarBg:AddChild(newBlip.WeaponClipBar)
+
+    newBlip.statusBg:AddChild(newBlip.WeaponClipBarBg)
+
+    return newBlip
+end
+
+UpdateWeaponClipBar = function(alpha, localPlayerIsCommander, blipData, updateBlip, isEnemy, clipFractionInWeapon, hideBars, teamType, weaponColor)
+
+    local enabled = kWeaponDisplayEnabled
+    if localPlayerIsCommander then
+        enabled = kCommWeaponDisplayEnabled
+    end
+
+    local displayWABar = enabled and alpha > 0 and not hideBars and not isEnemy
+
+    if not displayWABar then
+        updateBlip.WeaponClipBarBg:SetIsVisible(false)
+        updateBlip.WeaponClipBar:SetIsVisible(false)
+        return
+    end
+
+    --case: blip is a weapon
+    if not blipData.IsPlayer and blipData.WeaponColor then -- weapon on the ground
+
+        updateBlip.NameText:SetIsVisible(false)
+        updateBlip.HintText:SetIsVisible(false)
+        updateBlip.MaturityText:SetIsVisible(false)
+        updateBlip.HealthBarBg:SetIsVisible(false)
+
+        if blipData.WeaponColor == kWelderWeaponColor then
+
+            updateBlip.WeaponClipBarBg:SetIsVisible(false)
+            updateBlip.WeaponClipBar:SetIsVisible(false)
+
+        elseif clipFractionInWeapon then -- other weapons
+
+            updateBlip.WeaponClipBarBg:SetIsVisible(true)
+            updateBlip.WeaponClipBar:SetIsVisible(true)
+            updateBlip.WeaponClipBarBg:SetPosition(Vector(-kClipBarWidth / 2, -kClipBarHeight - GUIScale(10), 0))
+
+            updateBlip.WeaponClipBarBg:SetColor(kArmorBarBgColors[teamType])
+            updateBlip.WeaponClipBar:SetColor(blipData.WeaponColor)
+
+            updateBlip.WeaponClipBar:SetSize(Vector(kClipBarWidth * clipFractionInWeapon, kClipBarHeight * 1.5 , 0))
+            updateBlip.WeaponClipBar:SetTexturePixelCoordinates(GetPixelCoordsForFraction(clipFractionInWeapon))
+        end
+
+    --case: player is the commander, blip is a player
+    elseif localPlayerIsCommander and blipData.IsPlayer and clipFractionInWeapon then -- commander can also see clipsizes on marines
+
+        updateBlip.WeaponClipBarBg:SetIsVisible(true)
+        updateBlip.WeaponClipBar:SetIsVisible(true)
+
+        updateBlip.WeaponClipBarBg:SetColor(Color(0,0,0,1)) -- black
+        updateBlip.WeaponClipBar:SetColor(Color(0 ,0, 1,1)) -- blue
+
+        updateBlip.WeaponClipBar:SetSize(Vector(kClipBarWidth * clipFractionInWeapon, kClipBarHeight * 1.5 , 0))
+        updateBlip.WeaponClipBar:SetTexturePixelCoordinates(GetPixelCoordsForFraction(clipFractionInWeapon))
+
+        -- move it slightly to be below the ammo bar
+        updateBlip.WeaponClipBarBg:SetPosition(Vector(-kClipBarWidth / 2, kClipBarHeight * 2.5 - GUIScale(10), 0))
+    else
+
+        updateBlip.WeaponClipBarBg:SetIsVisible(false)
+        updateBlip.WeaponClipBar:SetIsVisible(false)
+    end
 end

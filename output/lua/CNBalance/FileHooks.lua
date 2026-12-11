@@ -37,7 +37,7 @@ ModLoader.SetupFileHook("lua/ServerStats.lua", "lua/CNBalance/ServerStats.lua", 
 ModLoader.SetupFileHook("lua/GUITechMap.lua", "lua/CNBalance/GUITechMap.lua", "replace")
 ModLoader.SetupFileHook("lua/GUIProduction.lua", "lua/CNBalance/GUI/GUIProduction.lua", "post")
 ModLoader.SetupFileHook("lua/Hud/HelpScreen/HelpScreenContent.lua", "lua/CNBalance/GUI/HelpScreenContent.lua", "post")
-ModLoader.SetupFileHook("lua/GUIMinimapFrame.lua", "lua/CNBalance/GUI/GUIMinimapFrame.lua", "post")
+ModLoader.SetupFileHook("lua/GUIMinimapFrame.lua", "lua/CNBalance/GUI/GUIMinimapFrame.lua", "replace")
 ModLoader.SetupFileHook("lua/GUIUpgradeChamberDisplay.lua", "lua/CNBalance/GUI/GUIUpgradeChamberDisplay.lua", "replace")
 ModLoader.SetupFileHook("lua/Hud2/topBar/GUIHudTopBarObjectClasses.lua", "lua/CNBalance/GUI/GUIHudTopBarObjectClasses.lua", "replace")
 ModLoader.SetupFileHook("lua/Hud2/topBar/GUIHudTres.lua", "lua/CNBalance/GUI/GUIHudTres.lua", "replace")
@@ -86,7 +86,8 @@ ModLoader.SetupFileHook("lua/DetectableMixin.lua", "lua/CNBalance/Mixin/Detectab
 ModLoader.SetupFileHook("lua/DetectorMixin.lua", "lua/CNBalance/Mixin/DetectorMixin.lua", "replace")
 ModLoader.SetupFileHook("lua/ClogFallMixin.lua", "lua/CNBalance/Mixin/ClogFallMixin.lua", "replace")
 ModLoader.SetupFileHook("lua/ShieldableMixin.lua", "lua/CNBalance/Mixin/ShieldableMixin.lua", "post" )
-ModLoader.SetupFileHook("lua/PlayerHallucinationMixin.lua", "lua/CNBalance/Mixin/PlayerHallucinationMixin.lua", "post" )
+-- PlayerHallucinationMixin moved to the 344Reforge layer as a replace hook: its team-senses wiring has to sit inside
+-- OnUpdate, where a post hook cannot reach it, and it now carries existence guards instead of throwing without bishop.
 ModLoader.SetupFileHook("lua/UmbraMixin.lua", "lua/CNBalance/Mixin/UmbraMixin.lua", "post" )
 ModLoader.SetupFileHook("lua/AutoWeldMixin.lua", "lua/CNBalance/Mixin/AutoWeldMixin.lua", "post")
 ModLoader.SetupFileHook("lua/WeldableMixin.lua", "lua/CNBalance/Mixin/WeldableMixin.lua", "post")
@@ -191,6 +192,7 @@ ModLoader.SetupFileHook("lua/RifleVariantMixin.lua","lua/CNBalance/RifleVariantM
 ModLoader.SetupFileHook("lua/GUICommanderButtons.lua", "lua/CNBalance/GUI/GUICommanderButtons.lua", "post" )
 ModLoader.SetupFileHook("lua/GUIInsight_PlayerHealthbars.lua", "lua/CNBalance/GUI/GUIInsight_PlayerHealthbars.lua", "replace")
 ModLoader.SetupFileHook("lua/GUIAdvancedHUDBars.lua", "lua/CNBalance/GUI/GUIAdvancedHUDBars.lua", "replace")
+ModLoader.SetupFileHook("lua/GUIExoWeaponBars.lua", "lua/CNBalance/GUI/GUIExoWeaponBars.lua", "replace")
 --------------------
 
 --Combat Weapon Hacks

@@ -10,6 +10,7 @@
 -- ========= For more information, visit us at http://www.unknownworlds.com =====================
 
 Script.Load("lua/GUIAnimatedScript.lua")
+Script.Load("lua/GUIExoWeaponBars.lua")
 
 -- I had to reorganize this code at least 10 times because of varying and increasingly specific conditions.
 -- Please, forgive me if something is super twisted, I can't be bothered going through this again.
@@ -257,8 +258,11 @@ function GUIAdvancedHUDBars:Update(deltaTime)
 	GUIAnimatedScript.Update(self, deltaTime)
 
 	if player and player:GetIsAlive() and self.vis then
+
+		local hideRight = hudbars == 1 and GetExoWeaponBarsHolder(player) ~= nil
+
 		self.leftBarBg:SetIsVisible(true)
-		self.rightBarBg:SetIsVisible(true)
+		self.rightBarBg:SetIsVisible(not hideRight)
 	
 		-- This is what vanilla is doing with health display so might as well do the same
 		-- Except for the Exo shenanigans, but still
@@ -319,7 +323,7 @@ function GUIAdvancedHUDBars:Update(deltaTime)
 				self.lastArmor = armor
 			end
 			
-			if activeWeapon and player:isa("Marine") or player:isa("Exo") then
+			if not hideRight and (activeWeapon and player:isa("Marine") or player:isa("Exo")) then
 				local clip = GetWeaponAmmoString(activeWeapon)
 				local ammo = GetWeaponReserveAmmoString(activeWeapon)
 				local isReloading = activeWeapon:isa("ClipWeapon") and activeWeapon:GetIsReloading()
@@ -351,6 +355,8 @@ function GUIAdvancedHUDBars:Update(deltaTime)
 			else
 				self.ammoText:SetIsVisible(false)
 				self.ammoTextBg:SetIsVisible(false)
+				self.reloadIndicatorText:SetIsVisible(false)
+				self.reloadIndicatorTextBG:SetIsVisible(false)
 				-- When switching to non-clipweapons and switching back we want the text to show up again
 				self.lastReserveAmmo = -1
 			end
@@ -379,7 +385,7 @@ function GUIAdvancedHUDBars:Update(deltaTime)
 		self.armorBar:SetTexturePixelCoordinates(kBarTexCoords[1], apTextureBottomCoord, kBarTexCoords[3], apTextureTopCoord)
 		self.armorBar:SetColor(armorColor)
 
-		self.rightBar:SetIsVisible(rightFraction > 0)
+		self.rightBar:SetIsVisible(not hideRight and rightFraction > 0)
 		self.rightBar:SetSize(Vector(-kBarSize[hudbars].x, -kBarSize[hudbars].y*rightFraction, 0))
 		self.rightBar:SetTexturePixelCoordinates(kBarTexCoords[1], kBarTexCoords[2], kBarTexCoords[3], kBarTexCoords[2]-kBarTexCoords[2]*rightFraction)
 		self.rightBar:SetColor(rightColor)

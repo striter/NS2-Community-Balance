@@ -22,6 +22,16 @@ local pairs = pairs
 
 local kTechId = kTechId
 
+local kNoteRepeat = 15 -- Seconds between quota notes.
+local kQuotaOrder = {
+  kTechId.HeavyMachineGun,
+  kTechId.DualMinigunExosuit,
+  kTechId.Flamethrower,
+  kTechId.GrenadeLauncher,
+}
+
+local lastNoteTime = 0
+
 --[[ The functions below implement this table:
           1  2  3  4  5  6  7  8  9 10 11 12 13 14
 shotguns  1  1  1  1  1  2  2  2  3  3  3  4  4  4 max(floor(numMarines / 3), 1)
@@ -69,6 +79,30 @@ local function GetCurrentWeapon(marine)
   return kTechId.None
 end
 
+---Notes the quota table a request came from, so a want can be traced back to the
+---team size instead of to a building.
+---@param teamSize integer
+---@param desiredWeapons table
+---@param weapon integer
+local function NoteQuota(teamSize, desiredWeapons, weapon)
+  if not Bishop.debug.weapons then
+    return
+  end
+
+  local time = Shared.GetTime()
+  if time - lastNoteTime < kNoteRepeat then
+    return
+  end
+  lastNoteTime = time
+
+  local text = string.format(" size %d", teamSize)
+  for _, techId in ipairs(kQuotaOrder) do
+    text = string.format("%s, %s=%d", text, kTechId[techId], desiredWeapons[techId])
+  end
+
+  Bishop.debug.WeaponsLog("weapon quota:%s -> %s", text, kTechId[weapon])
+end
+
 ---Returns the kTechId entry of a weapon that should be purchased.
 ---@return integer
 function Bishop.marine.soldier.weapons.GetRequiredWeapon()
@@ -109,6 +143,8 @@ function Bishop.marine.soldier.weapons.GetRequiredWeapon()
       break
     end
   end
+
+  NoteQuota(teamSize, desiredWeapons, weapon)
 
   return weapon
 end

@@ -260,7 +260,7 @@ local function PerformAttackEntity( eyePos, bestTarget, lastSeenPos, bot, brain,
     local aimPos = sighted and GetBestAimPoint( bestTarget ) or (lastSeenPos + Vector(0,0.5,0))
 
     local doFire = false
-    local distance = GetDistanceToTouch(eyePos, bestTarget)
+    local distance = GetDistanceToTouch(eyePos, bestTarget, GetBotLocationHint(player))
     local time = Shared.GetTime()
     local isUsingTargetAsCover = false
     local coverPos
@@ -460,7 +460,7 @@ local function PerformAttack(eyePos, mem, bot, brain, move)
                 local location = target:GetLocationName()
                 local now = Shared.GetTime()
 
-                -- Letzte Meldung für diese Location (geteilt von ALLEN Aliens)
+                -- Letzte Meldung fÃ¼r diese Location (geteilt von ALLEN Aliens)
                 local lastReport = gLastAlienReports[location] or 0
 
                 -- Nur melden, wenn seit 60 Sekunden nichts kam
@@ -968,7 +968,7 @@ local kExecDestroyExosuit = function(move, bot, brain, skulk, action)
     local aimPos = exo:GetOrigin() -- Get the position of the Exo
     local distanceToExo = (skulk:GetOrigin() - aimPos):GetLength()
 
-    -- Wenn die Entfernung zum Exo größer als 1.4 ist, bewege dich zum Exo
+    -- Wenn die Entfernung zum Exo grÃ¶ÃŸer als 1.4 ist, bewege dich zum Exo
     if distanceToExo > 1.4 then
         bot:GetMotion():SetDesiredMoveTarget(aimPos)
     end

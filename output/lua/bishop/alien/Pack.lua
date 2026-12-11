@@ -23,6 +23,7 @@ local Log = Bishop.debug.PackLog
 ---@field members PlayerBrain[]
 ---@field leader PlayerBrain
 ---@field size integer
+---@field visitedTargets table<string, boolean>
 
 local kDebug = Bishop.debug.pack
 local maxPackSize = 5
@@ -36,7 +37,8 @@ function Bishop.alien.pack.CreatePack(brain)
   brain.pack = {
     members = {brain},
     leader = brain,
-    size = 1
+    size = 1,
+    visitedTargets = {}
   }
   TInsert(brain.teamBrain.packs, brain.pack)
   if kDebug then

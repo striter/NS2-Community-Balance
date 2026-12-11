@@ -126,15 +126,13 @@ function MarineTeam:InitTechTree()
 
     --Dude
     self.techTree:AddResearchNode(kTechId.MilitaryProtocol,                 kTechId.CommandStation)
+    self.techTree:AddBuyNode(kTechId.LightMachineGun,                       kTechId.MilitaryProtocol)
 
     -- Standard
     self.techTree:AddUpgradeNode(kTechId.StandardSupply, kTechId.CommandStation)
     self.techTree:AddTargetedActivation(kTechId.CatPack, kTechId.StandardStation)
     self.techTree:AddResearchNode(kTechId.DragonBreath , kTechId.StandardStation)
-    self.techTree:AddPassive(kTechId.LightMachineGunUpgrade , kTechId.StandardStation)
-    
-    self.techTree:AddBuyNode(kTechId.LightMachineGun,               kTechId.StandardStation)
-    self.techTree:AddBuyNode(kTechId.LightMachineGunAcquire,       kTechId.StandardStation)
+    self.techTree:AddPassive(kTechId.CombatVest, kTechId.StandardStation)
     
     -- Armor
     self.techTree:AddUpgradeNode(kTechId.ArmorSupply, kTechId.CommandStation)
