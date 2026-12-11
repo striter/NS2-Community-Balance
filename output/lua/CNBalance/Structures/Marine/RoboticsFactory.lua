@@ -54,6 +54,10 @@ if Server then
 end
 
 function GetRoboticsFactoryBuildValid(techId, origin, normal, player)
-    local ents = GetEntitiesWithinXZRange("ScriptActor", origin, 2)
-    return (#ents == 0)
+    for _, ent in ipairs(GetEntitiesWithinXZRange("ScriptActor", origin, 2)) do
+        if not ent:isa("FogOfWarEntity") then
+            return false
+        end
+    end
+    return true
 end
