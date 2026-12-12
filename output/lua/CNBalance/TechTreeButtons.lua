@@ -101,9 +101,9 @@ kTechIdToMaterialOffset[kTechId.Phantom] = 125
 
 kTechIdToMaterialOffset[kTechId.WeaponCache] = 1
 kTechIdToMaterialOffset[kTechId.MarineSentry] = 5
-kTechIdToMaterialOffset[kTechId.OriginForm] = 191
-kTechIdToMaterialOffset[kTechId.OriginFormPassive] = 191
-kTechIdToMaterialOffset[kTechId.OriginFormResourceFetch] = 191
+kTechIdToMaterialOffset[kTechId.OriginForm] = 193
+kTechIdToMaterialOffset[kTechId.OriginFormPassive] = 193
+kTechIdToMaterialOffset[kTechId.OriginFormResourceFetch] = 193
 kTechIdToMaterialOffset[kTechId.DropTeamStructureAbility] = 220
 
 kTechIdToMaterialOffset[kTechId.ExpandingMarker] = 134

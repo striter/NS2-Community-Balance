@@ -1456,7 +1456,7 @@ function GUIMarineBuyMenu:_SetDetailsSectionTechId(techId, techCost)
         techSpecial = kSpecial.Burn
     elseif techId == kTechId.GasGrenade and PlayerUI_GetHasTech(kTechId.ArmorStation) then
         techSpecial = kSpecial.Heal
-    elseif techId == kTechId.Shotgun and PlayerUI_GetHasTech(kTechId.StandardStation) then
+    elseif (techId == kTechId.Shotgun or techId == kTechId.Rifle or techId == kTechId.LightMachineGun or techId == kTechId.SubMachineGun) and PlayerUI_GetHasTech(kTechId.StandardStation) then
         techSpecial = kSpecial.Upgraded
     elseif techId == kTechId.GrenadeLauncher and PlayerUI_GetHasTech(kTechId.ExplosiveStation) then
         techSpecial = kSpecial.Upgraded
