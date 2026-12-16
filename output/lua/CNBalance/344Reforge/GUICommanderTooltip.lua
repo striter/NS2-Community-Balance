@@ -10,6 +10,7 @@
 -- ========= For more information, visit us at http://www.unknownworlds.com =====================
 
 Script.Load("lua/GUIScript.lua")
+Script.Load("lua/GUISelectionPanel.lua")
 
 class 'GUICommanderTooltip' (GUIScript)
 
@@ -35,6 +36,107 @@ table.insert(GUICommanderTooltip.kResourceIconTextureCoordinates, { X1 = 192, Y1
 table.insert(GUICommanderTooltip.kResourceIconTextureCoordinates, { X1 = 192, Y1 = 363, X2 = 240, Y2 = 411}) -- ammo (no texture and not used)
 
 GUICommanderTooltip.kResourceColors = { Color(0, 1, 0, 1), Color(0.2, 0.4, 1, 1), Color(1, 0, 1, 1) }
+
+GUICommanderTooltip.kStatIconTexture = "ui/commander_stat_icons.dds"
+-- Health and armor sample a centered 48px window of their cell so the glyphs match the others in size.
+GUICommanderTooltip.kStatIconCoords =
+{
+    research = { 0, 0, 64, 64 },
+    cooldown = { 64, 0, 128, 64 },
+    speed = { 128, 0, 192, 64 },
+    health = { 200, 8, 248, 56 },
+    armor = { 264, 8, 312, 56 },
+}
+GUICommanderTooltip.kStatIconColors = { [kMarineTeamType] = Color(0.7, 0.9, 1, 1), [kAlienTeamType] = Color(1, 0.79, 0.3, 1) }
+
+local kStatFields = { "health", "armor", "speed", "research", "cooldown" }
+
+local statValues = { }
+local secondsFormat
+local speedFormat
+
+local function FormatWhole(value)
+    return ToString(math.floor(value + 0.5))
+end
+
+local function FormatSpeed(speed)
+
+    if math.abs(speed - math.floor(speed + 0.5)) < 0.05 then
+        return FormatWhole(speed)
+    end
+
+    return string.format("%.1f", speed)
+
+end
+
+local function LookupStat(techId, key)
+    local value = LookupTechData(techId, key, 0)
+    return type(value) == "number" and value or 0
+end
+
+local function GetClassMoveSpeed(techId)
+
+    local class = rawget(_G, EnumToString(kTechId, techId))
+    if type(class) ~= "table" then
+        return 0
+    end
+
+    local speed = rawget(class, "kMoveSpeed")
+    if type(speed) ~= "number" then
+        return 0
+    end
+
+    return speed * (rawget(class, "kMaxSpeedMultiplier") or 1)
+
+end
+
+local function BuildStatValues(techId)
+
+    local health = LookupStat(techId, kTechDataMaxHealth)
+    local armor = LookupStat(techId, kTechDataMaxArmor)
+    local research = LookupStat(techId, kTechDataResearchTimeKey) * kResearchMod
+    local cooldown = LookupStat(techId, kTechDataCooldown)
+    local speed
+    local showZeroSpeed = false
+
+    if techId == kTechId.DrifterEgg then
+        speed = Drifter.kMoveSpeed
+    elseif techId == kTechId.ARCDeploy then
+        health, armor, speed, showZeroSpeed = kARCDeployedHealth, kARCDeployedArmor, 0, true
+    elseif techId == kTechId.ARCUndeploy then
+        health, armor, speed = kARCHealth, kARCArmor, ARC.kMoveSpeed
+    else
+        speed = GetClassMoveSpeed(techId)
+    end
+
+    if health <= 0 and armor <= 0 and speed <= 0 and not showZeroSpeed and research <= 0 and cooldown <= 0 then
+        return false
+    end
+
+    secondsFormat = secondsFormat or Locale.ResolveString("STAT_SECONDS_FORMAT")
+    speedFormat = speedFormat or Locale.ResolveString("STAT_SPEED_FORMAT")
+
+    return
+    {
+        health = health > 0 and FormatWhole(health) or nil,
+        armor = (armor > 0 or health > 0) and FormatWhole(armor) or nil,
+        speed = (speed > 0 or showZeroSpeed) and string.format(speedFormat, FormatSpeed(speed)) or nil,
+        research = research > 0 and string.format(secondsFormat, FormatWhole(research)) or nil,
+        cooldown = cooldown > 0 and string.format(secondsFormat, FormatWhole(cooldown)) or nil,
+    }
+
+end
+
+-- BoneWall health scales with biomass at spawn instead of using TechData. Build 344 has no
+-- GetBoneWallMaxHealth, so the curve is inlined from BoneWall:OnInitialized.
+local function GetBoneWallHealth()
+
+    local teamInfo = GetTeamInfoEntity(kTeam2Index)
+    local level = teamInfo and teamInfo.GetBioMassLevel and teamInfo:GetBioMassLevel() or 0
+
+    return kBoneWallHealth + math.max(0, level - 1) * kBoneWallHealthPerBioMass
+
+end
 
 local kBackgroundNoiseTexture = "ui/alien_commander_bg_smoke.dds"
 local kSmokeyBackgroundSize
@@ -69,6 +171,13 @@ local function UpdateItemsGUIScale(self)
     GUICommanderTooltip.kInfoFontSize = GUIScale(16)
     GUICommanderTooltip.kInfoTextMaxHeight = GUIScale(48)
     GUICommanderTooltip.kInfoYOffset = GUIScale(10)
+
+    GUICommanderTooltip.kStatRowYOffset = GUIScale(8)
+    GUICommanderTooltip.kStatIconTextGap = GUIScale(4)
+    GUICommanderTooltip.kStatEntryGap = GUIScale(20)
+    GUICommanderTooltip.kStatEntryMinGap = GUIScale(8)
+    -- Bold figures render wider than GetTextWidth reports; only applied when a row has to be squeezed.
+    GUICommanderTooltip.kStatTextSlack = GUIScale(3)
     
     kSmokeyBackgroundSize = GUIScale(Vector(400, 640, 0))
 end
@@ -267,7 +376,136 @@ function GUICommanderTooltip:Initialize()
     self.info:SetFontName(fontName)
     GUIMakeFontScale(self.info)
     self.background:AddChild(self.info)
-    
+
+    self:InitializeStatRow(fontName)
+
+end
+
+function GUICommanderTooltip:InitializeStatRow(fontName)
+
+    local teamType = CommanderUI_IsAlienCommander() and kAlienTeamType or kMarineTeamType
+    local iconColor = GUICommanderTooltip.kStatIconColors[teamType]
+    local iconSize = GUICommanderTooltip.kResourceIconSize
+
+    self.statEntries = { }
+    self.statTechId = nil
+    self.statLiveHealth = nil
+    self.statRowHeight = 0
+
+    for i = 1, #kStatFields do
+
+        local field = kStatFields[i]
+
+        local icon = GUIManager:CreateGraphicItem()
+        icon:SetAnchor(GUIItem.Left, GUIItem.Top)
+        icon:SetSize(Vector(iconSize, iconSize, 0))
+        icon:SetIsVisible(false)
+        self.background:AddChild(icon)
+
+        local text = GUIManager:CreateTextItem()
+        text:SetFontSize(GUICommanderTooltip.kCostFontSize)
+        text:SetScale(GetScaledVector())
+        text:SetAnchor(GUIItem.Right, GUIItem.Top)
+        text:SetTextAlignmentX(GUIItem.Align_Min)
+        text:SetTextAlignmentY(GUIItem.Align_Center)
+        text:SetColor(Color(1, 1, 1, 1))
+        text:SetFontIsBold(true)
+        text:SetFontName(fontName)
+        GUIMakeFontScale(text)
+        icon:AddChild(text)
+
+        icon:SetTexture(GUICommanderTooltip.kStatIconTexture)
+        icon:SetTexturePixelCoordinates(GUIUnpackCoords(GUICommanderTooltip.kStatIconCoords[field]))
+
+        if field == "health" then
+            icon:SetColor(GUISelectionPanel.kHealthBarColors[teamType])
+            text:SetColor(GUISelectionPanel.kHealthBarColors[teamType])
+        elseif field == "armor" then
+            icon:SetColor(GUISelectionPanel.kArmorBarColors[teamType])
+            text:SetColor(GUISelectionPanel.kArmorBarColors[teamType])
+        else
+            icon:SetColor(iconColor)
+        end
+
+        self.statEntries[i] = { field = field, icon = icon, text = text }
+
+    end
+
+end
+
+function GUICommanderTooltip:LayoutStatRow(techId, text, liveHealth)
+
+    local values = techId and statValues[techId]
+    if values == nil and techId then
+        values = BuildStatValues(techId)
+        statValues[techId] = values
+    end
+
+    local iconSize = GUICommanderTooltip.kResourceIconSize
+    local iconTextGap = GUICommanderTooltip.kStatIconTextGap
+    local entriesWidth = 0
+    local numShown = 0
+
+    for i = 1, #self.statEntries do
+
+        local entry = self.statEntries[i]
+        local value = values and values[entry.field] or nil
+        if value and liveHealth and entry.field == "health" then
+            value = FormatWhole(liveHealth)
+        end
+
+        entry.shown = value ~= nil
+        entry.icon:SetIsVisible(entry.shown)
+
+        if value then
+            entry.text:SetText(value)
+            entry.width = iconSize + iconTextGap + entry.text:GetTextWidth(value) * entry.text:GetScale().x
+            entriesWidth = entriesWidth + entry.width
+            numShown = numShown + 1
+        end
+
+    end
+
+    if numShown == 0 then
+        self.statRowHeight = 0
+        return
+    end
+
+    -- Gaps close up first, down to kStatEntryMinGap; only a row that still overflows then pulls the
+    -- numbers toward their icons. The row ends at the right edge of the team res icon.
+    local gap = GUICommanderTooltip.kStatEntryGap
+    local slack = 0
+    local textShift = 0
+    local rowWidth = self.tooltipWidth + GUICommanderTooltip.kResourceIconXOffset - GUICommanderTooltip.kTextXOffset
+
+    if numShown > 1 and entriesWidth + gap * (numShown - 1) > rowWidth then
+
+        slack = GUICommanderTooltip.kStatTextSlack
+        entriesWidth = entriesWidth + slack * numShown
+        gap = Clamp((rowWidth - entriesWidth) / (numShown - 1), GUICommanderTooltip.kStatEntryMinGap, GUICommanderTooltip.kStatEntryGap)
+        local overflow = entriesWidth + gap * (numShown - 1) - rowWidth
+        if overflow > 0 then
+            textShift = math.min(overflow / numShown, iconTextGap)
+        end
+
+    end
+
+    local x = GUICommanderTooltip.kTextXOffset
+    local y = self.text:GetPosition().y + self.text:GetTextHeight(text) * self.text:GetScale().y + GUICommanderTooltip.kStatRowYOffset
+
+    for i = 1, #self.statEntries do
+
+        local entry = self.statEntries[i]
+        if entry.shown then
+            entry.text:SetPosition(Vector(iconTextGap - textShift, iconSize / 2, 0))
+            entry.icon:SetPosition(Vector(x, y, 0))
+            x = x + entry.width + slack - textShift + gap
+        end
+
+    end
+
+    self.statRowHeight = iconSize + GUICommanderTooltip.kStatRowYOffset
+
 end
 
 function GUICommanderTooltip:InitializeBackground()
@@ -337,9 +575,16 @@ function GUICommanderTooltip:Uninitialize()
     
 end
 
-function GUICommanderTooltip:UpdateData(text, hotkey, costNumber, requires, enables, info, typeNumber, supplyRequired, biomass)
+function GUICommanderTooltip:UpdateData(text, hotkey, costNumber, requires, enables, info, typeNumber, supplyRequired, biomass, techId)
 
-    local totalTextHeight = self:CalculateTotalTextHeight(text, requires, enables, info)
+    local liveHealth = techId == kTechId.BoneWall and GetBoneWallHealth() or nil
+    if techId ~= self.statTechId or liveHealth ~= self.statLiveHealth then
+        self.statTechId = techId
+        self.statLiveHealth = liveHealth
+        self:LayoutStatRow(techId, text, liveHealth)
+    end
+
+    local totalTextHeight = self:CalculateTotalTextHeight(text, requires, enables, info) + self.statRowHeight
     self:UpdateSizeAndPosition(totalTextHeight)
     
     self.text:SetText(text)
@@ -356,7 +601,7 @@ function GUICommanderTooltip:UpdateData(text, hotkey, costNumber, requires, enab
         self.resourceIcon:SetIsVisible(false)
     end
     
-    local nextYPosition = self.text:GetPosition().y + self.text:GetTextHeight(text) * self.text:GetScale().y
+    local nextYPosition = self.text:GetPosition().y + self.text:GetTextHeight(text) * self.text:GetScale().y + self.statRowHeight
     if string.len(requires) > 0 then
         self.requires:SetIsVisible(true)
         nextYPosition = nextYPosition + GUICommanderTooltip.kRequiresYOffset
@@ -494,7 +739,7 @@ function GUICommanderTooltip:Update(deltaTime)
 
     if tooltipData then
     
-        self:UpdateData(tooltipData.text, tooltipData.hotKey, tooltipData.costNumber, tooltipData.requires, tooltipData.enabled, tooltipData.info, tooltipData.resourceType, tooltipData.supply, tooltipData.biomass)
+        self:UpdateData(tooltipData.text, tooltipData.hotKey, tooltipData.costNumber, tooltipData.requires, tooltipData.enabled, tooltipData.info, tooltipData.resourceType, tooltipData.supply, tooltipData.biomass, tooltipData.techId)
         self.background:SetIsVisible(true)
     
     else

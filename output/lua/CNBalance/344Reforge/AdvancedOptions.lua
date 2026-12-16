@@ -65,11 +65,32 @@ AddGameplayCheckbox(kCommanderCategory, "alienStructurePlacement", "ALIEN_STRUCT
 AddGameplayCheckbox(kCommanderCategory, "marineStructurePlacement", "MARINE_STRUCTURE_PLACEMENT", "OPTION_MARINE_STRUCTURE_PLACEMENT", "isp_marine_enabled_2", true)
 AddGameplayCheckbox(kCommanderCategory, "improvedRotationPlacement", "IMPROVED_ROTATION_PLACEMENT", "OPTION_IMPROVED_ROTATION_PLACEMENT", "isp_orientation_enabled", true)
 
+-- The minimap fog options keep their vanilla option paths, so MapBlip/GUIMinimap still pick them up
+-- at load; this only re-pushes the change so the map updates without a restart.
+local function SyncFogOptions()
+
+	if GUIMinimap then
+		GUIMinimap.kFogBlipsEnabled = GetAdvancedOption("fogOfWar")
+	end
+
+	if MapBlip then
+		MapBlip.kFogFadeoutEnabled = GetAdvancedOption("fogOfWarFadeout")
+		MapBlip.kFogTransparency = GetAdvancedOption("fogOfWarOpacity")
+		MapBlip.kFogGrayness = GetAdvancedOption("fogOfWarGrayness")
+	end
+
+end
+
 AddGameplayCheckbox("MAP", "fogOfWar", "OPTION_FOG_OF_WAR", "OPTION_FOG_OF_WAR_TOOLTIP", "fogofwar_enabled", true)
 AdvancedOptions["fogOfWar"].hideValues = { false }
 AddGameplayCheckbox("MAP", "fogOfWarFadeout", "OPTION_FOG_OF_WAR_FADEOUT", "OPTION_FOG_OF_WAR_FADEOUT_TOOLTIP", "fogofwar_fadeout_enabled", true, "fogOfWar")
 AddGameplaySlider("MAP", "fogOfWarOpacity", "OPTION_FOG_OF_WAR_OPACITY", "OPTION_FOG_OF_WAR_OPACITY_TOOLTIP", "fogofwar_opacity", 0.8, "fogOfWar")
 AddGameplaySlider("MAP", "fogOfWarGrayness", "OPTION_FOG_OF_WAR_GRAYNESS", "OPTION_FOG_OF_WAR_GRAYNESS_TOOLTIP", "fogofwar_grayness", 0.75, "fogOfWar")
+
+AdvancedOptions["fogOfWar"].immediateUpdate = SyncFogOptions
+AdvancedOptions["fogOfWarFadeout"].immediateUpdate = SyncFogOptions
+AdvancedOptions["fogOfWarOpacity"].immediateUpdate = SyncFogOptions
+AdvancedOptions["fogOfWarGrayness"].immediateUpdate = SyncFogOptions
 
 MoveAdvancedOptionToCategory(kGameCategory, "alien_weaponslots")
 MoveAdvancedOptionToCategory(kGameCategory, "autopickup")

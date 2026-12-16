@@ -34,6 +34,7 @@ ModLoader.SetupFileHook("lua/Armory_Server.lua", "lua/CNBalance/344Reforge/Armor
 ModLoader.SetupFileHook("lua/GUIExoEject.lua", "lua/CNBalance/344Reforge/GUIExoEject.lua", "replace")
 ModLoader.SetupFileHook("lua/GUIClassicAmmo.lua", "lua/CNBalance/344Reforge/GUIClassicAmmo.lua", "replace")
 ModLoader.SetupFileHook("lua/MarineOutlineMixin.lua", "lua/CNBalance/344Reforge/MarineOutlineMixin.lua", "replace")
+ModLoader.SetupFileHook("lua/HiveVisionMixin.lua", "lua/CNBalance/344Reforge/HiveVisionMixin.lua", "replace")
 
 ModLoader.SetupFileHook("lua/Shared.lua", "lua/CNBalance/344Reforge/Shared.lua", "replace")
 ModLoader.SetupFileHook("lua/Globals.lua", "lua/CNBalance/344Reforge/Globals.lua", "replace")

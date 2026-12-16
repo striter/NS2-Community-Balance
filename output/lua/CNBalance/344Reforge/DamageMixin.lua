@@ -9,6 +9,8 @@
 DamageMixin = CreateMixin(DamageMixin)
 DamageMixin.type = "Damage"
 
+local gHitEffectNaNLogged = 0
+
 -- These may be optionally implemented.
 DamageMixin.optionalCallbacks =
 {
@@ -220,6 +222,11 @@ function DamageMixin:DoDamage(damage, target, point, direction, surface, altMode
             if Server then
             
                 if GetShouldSendHitEffect() then
+                    if (point.x ~= point.x or point.y ~= point.y or point.z ~= point.z) and gHitEffectNaNLogged < 8 then
+                        gHitEffectNaNLogged = gHitEffectNaNLogged + 1
+                        local o = self:GetOrigin()
+                        Log("HitEffect NaN: doer=%s attacker=%s weapon=%s target=%s point=%s,%s,%s origin=%s,%s,%s", self:GetClassName(), attacker and attacker:GetClassName() or "nil", tostring(weapon), target and target:GetClassName() or "nil", tostring(point.x), tostring(point.y), tostring(point.z), tostring(o.x), tostring(o.y), tostring(o.z))
+                    end
                     local directionVectorIndex = 1
                     if direction then
                         directionVectorIndex = GetIndexFromVector(direction)

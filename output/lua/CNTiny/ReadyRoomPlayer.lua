@@ -1,20 +1,70 @@
+Shared.LinkClassToMap("ReadyRoomPlayer", ReadyRoomPlayer.kMapName, {cheerIndex = "integer (0 to 3)"})
+
+local baseOnCreate = ReadyRoomPlayer.OnCreate
+function ReadyRoomPlayer:OnCreate()
+    self.cheerIndex = 0
+    baseOnCreate(self)
+end
+
+function ReadyRoomPlayer:OnUpdateAnimationInput(modelMixin)
+    Player.OnUpdateAnimationInput(self, modelMixin)
+    local cheer = self.cheerIndex or 0
+    if cheer > 0 then
+        modelMixin:SetAnimationInput("move", "idle")
+        modelMixin:SetAnimationInput("cheer", "cheer" .. cheer)
+    else
+        modelMixin:SetAnimationInput("cheer", "none")
+    end
+end
+
+function ReadyRoomPlayer:AdjustMove(input)
+    input = Player.AdjustMove(self, input)
+    if (self.cheerIndex or 0) > 0 then
+        input.move:Scale(0)
+    end
+    return input
+end
+
 if not Server then return end
     
+local function SetThirdPerson(self,enabled)
+    self.isThirdPerson = enabled
+    self:SetIsThirdPerson(enabled and (self.estimateScale or 2) or 0)
+end
+
 local function SwitchScale(self,estimateScale)
     local reset =  self.estimateScale == estimateScale
     self.estimateScale = reset and 1 or estimateScale
-    self:SetIsThirdPerson(self.isThirdPerson and self.estimateScale or 0)
+    SetThirdPerson(self,self.isThirdPerson)
     Player.SetScale(self,self.estimateScale)
 end
 
 local function SwitchThirdPerson(self)
-    self.isThirdPerson = not self.isThirdPerson
-    self:SetIsThirdPerson(self.isThirdPerson and self.estimateScale or 0)
+    SetThirdPerson(self,not self.isThirdPerson)
+end
+
+function ReadyRoomPlayer:PlayCheer(index)
+    index = Clamp(index, 1, 3)
+    self.cheerIndex = index
+    self.cheerLast = index
+    self.cheerEndTime = Shared.GetTime() + 3
+    if not self.isThirdPerson then
+        self.cheerCamera = true
+        SetThirdPerson(self,true)
+    end
 end
 
 local baseHandleButtons = ReadyRoomPlayer.HandleButtons
 function ReadyRoomPlayer:HandleButtons(input)
     baseHandleButtons(self,input)
+    if (self.cheerIndex or 0) > 0 and Shared.GetTime() >= (self.cheerEndTime or 0) then
+        self.cheerIndex = 0
+        if self.cheerCamera then
+            self.cheerCamera = nil
+            SetThirdPerson(self,false)
+        end
+    end
+
     if not self.scalePressed and bit.band(input.commands, Move.Weapon1 + Move.Weapon2 + Move.Weapon3 + Move.Reload) ~= 0 then
         self.scalePressed=true
         if bit.band(input.commands,Move.Weapon1) ~= 0 then
@@ -29,12 +79,23 @@ function ReadyRoomPlayer:HandleButtons(input)
             SwitchScale(self,3)
         end
 
-        if bit.band(input.commands,Move.Reload) ~= 0 then
+        if bit.band(input.commands,Move.Reload) ~= 0 and (self.cheerIndex or 0) == 0 then
             SwitchThirdPerson(self)
         end
 
     else
         self.scalePressed=false
+    end
+
+    if not self.cheerPressed and bit.band(input.commands, Move.ToggleFlashlight) ~= 0 then
+        self.cheerPressed = true
+        local index = math.random(1, 3)
+        if index == (self.cheerLast or 0) then
+            index = index % 3 + 1
+        end
+        self:PlayCheer(index)
+    elseif bit.band(input.commands, Move.ToggleFlashlight) == 0 then
+        self.cheerPressed = false
     end
     
 end

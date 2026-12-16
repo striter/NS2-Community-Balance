@@ -1183,6 +1183,7 @@ function PlayerUI_GetTooltipDataFromTechId(techId, hotkeyIndex)
         local tooltipData = {}
         local techNode = techTree:GetTechNode(techId)
 
+        tooltipData.techId = techId
         tooltipData.text = GetDisplayNameForTechId(techId, "TIP")
         tooltipData.info = GetTooltipInfoText(techId)
         tooltipData.costNumber = LookupTechData(techId, kTechDataCostKey, 0)

@@ -1,9 +1,11 @@
+local kMaxTrackedBabblers = 18
+
 BabblerOwnerMixin = CreateMixin(BabblerOwnerMixin)
 BabblerOwnerMixin.type = "BabblerOwner"
 
 BabblerOwnerMixin.networkVars = 
 {
-	babblerCount = "integer (0 to 18)"
+	babblerCount = "integer (0 to " .. kMaxTrackedBabblers .. ")"
 }
 
 kBabblerHatchTime = 2.5
@@ -67,11 +69,11 @@ end
 if Server then
 
 	function BabblerOwnerMixin:BabblerCreated()
-		self.babblerCount = self.babblerCount + 1
+		self.babblerCount = math.min(kMaxTrackedBabblers, self.babblerCount + 1)
 	end
 
 	function BabblerOwnerMixin:BabblerDestroyed()
-		self.babblerCount = self.babblerCount - 1
+		self.babblerCount = math.max(0, self.babblerCount - 1)
 	end
 	
 	function BabblerOwnerMixin:HatchBabbler()

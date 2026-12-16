@@ -220,6 +220,13 @@ end
 
 function Babbler:OnDestroy()
 
+    if Server then
+        local owner = self:GetOwner()
+        if owner and HasMixin(owner, "BabblerOwner") then
+            owner:BabblerDestroyed()
+        end
+    end
+
     ScriptActor.OnDestroy(self)
 
     if Server then
