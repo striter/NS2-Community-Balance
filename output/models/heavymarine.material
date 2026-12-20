@@ -1,0 +1,6 @@
+shader = "models/marine/marine.surface_shader"
+albedoMap = "models/marine/heavy/heavymarine.dds"
+normalMap = "models/marine/heavy/heavymarine_normal.dds"
+specularMap = "models/marine/heavy/heavymarine_spec.dds"
+emissiveMap = "models/marine/heavy/heavymarine__illum.dds"
+surface = "thin_metal"

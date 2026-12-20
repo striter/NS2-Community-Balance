@@ -11,26 +11,80 @@
 class 'GUIMinimapConnection'
 
 GUIMinimapConnection.kLineMode = GetAdvancedOption("pglines")
+GUIMinimapConnection.kCornerArrows = GetAdvancedOption("pgcornerarrows")
 
 local kLineTexture = PrecacheAsset("ui/mapconnector_line.dds")
 local kDashedLineTexture = PrecacheAsset("ui/mapconnector_dashed.dds")
+local kCornerTexture = PrecacheAsset("ui/mapconnector_corner.dds")
 local kLineTextureCoord = {0, 0, 64, 16}
+local kCornerTileWidth = 32
+local kCornerLineHeight = 6
 
-function GUIMinimapConnection:CheckLineTexture()
+function GUIMinimapConnection.GetCornerArrowsAllowed()
 
-    self.lineTexture = ConditionalValue(GUIMinimapConnection.kLineMode == 2, kDashedLineTexture, kLineTexture)
+    local setting = GUIMinimapConnection.kCornerArrows
+    if setting == 1 then
+        local player = Client.GetLocalPlayer()
+        return player ~= nil and player:isa("Commander")
+    end
 
-    if self.line then
-        self.line:SetTexture(self.lineTexture)
+    return setting == 2
+
+end
+
+function GUIMinimapConnection:SetLineTexture(texture)
+
+    if self.line and self.appliedTexture ~= texture then
+        self.line:SetTexture(texture)
+        self.appliedTexture = texture
     end
 
 end
 
-function GUIMinimapConnection:UpdateAnimation(teamNumber, modeIsMini)
+function GUIMinimapConnection:CheckLineTexture()
+
+    self.lineTexture = ConditionalValue(GUIMinimapConnection.kLineMode == 2, kDashedLineTexture, kLineTexture)
+    self:SetLineTexture(self.lineTexture)
+
+end
+
+local nextMarineConnectorCount = 0
+local marineConnectorCount = 0
+local function GetMarineConnectorCount()
+
+    local now = Shared.GetTime()
+    if now >= nextMarineConnectorCount then
+        nextMarineConnectorCount = now + 1
+        marineConnectorCount = #GetEntitiesForTeam("MapConnector", kTeam1Index)
+    end
+
+    return marineConnectorCount
+
+end
+
+function GUIMinimapConnection:UpdateAnimation(teamNumber, modeIsMini, allowArrows)
     if not self.isVisible then return end
 
-    local animatedArrows = not modeIsMini and teamNumber == kTeam1Index and #GetEntitiesForTeam("MapConnector", kTeam1Index) > 2
+    local animatedArrows = allowArrows and teamNumber == kTeam1Index and GUIMinimapConnection.kLineMode > 0 and GetMarineConnectorCount() > 2
     local animation = ConditionalValue(animatedArrows and GUIMinimapConnection.kLineMode > 1, (Shared.GetTime() % 1) / 1, 0)
+
+    self.line:SetColor(ConditionalValue(teamNumber == kTeam1Index, kMarineFontColor, kAlienFontColor))
+
+    if modeIsMini and animatedArrows then
+
+        local height = GUIScale(kCornerLineHeight)
+        local x1Coord = -animation * kCornerTileWidth
+        local x2Coord = x1Coord + (self.length or 0) * kCornerLineHeight / height
+        local y1Coord = ConditionalValue(GUIMinimapConnection.kLineMode == 2, 9, 1)
+
+        self:SetLineTexture(kCornerTexture)
+        self.line:SetTexturePixelCoordinates(x1Coord, y1Coord, x2Coord, y1Coord + kCornerLineHeight)
+        self.line:SetSize(Vector(self.length, height, 0))
+        return
+
+    end
+
+    self:SetLineTexture(self.lineTexture)
                 
     local x1Coord = kLineTextureCoord[1] - animation * (kLineTextureCoord[3] - kLineTextureCoord[1])
     local x2Coord = x1Coord + (self.length or 0)
@@ -40,7 +94,6 @@ function GUIMinimapConnection:UpdateAnimation(teamNumber, modeIsMini)
     local textureIndex = ConditionalValue(animatedArrows and GUIMinimapConnection.kLineMode > 0, 16, 0)
     
     self.line:SetTexturePixelCoordinates(x1Coord, textureIndex, x2Coord, textureIndex + 16)
-    self.line:SetColor(ConditionalValue(teamNumber == kTeam1Index, kMarineFontColor, kAlienFontColor))
     self.line:SetSize(Vector(self.length, GUIScale(ConditionalValue(modeIsMini, 6, 10)), 0))
 
 end
@@ -126,6 +179,7 @@ function GUIMinimapConnection:Render()
 
         self.line = GUI.CreateItem()
         self.line:SetTexture(self.lineTexture)
+        self.appliedTexture = self.lineTexture
         self.line:SetAnchor(GUIItem.Middle, GUIItem.Center)
         self.line:SetStencilFunc(self.stencilFunc)
         

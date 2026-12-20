@@ -26,11 +26,28 @@ local kMaxUnitStatusDistanceSq = GUIUnitStatus.kMaxUnitStatusDistance * GUIUnitS
 
 GUIUnitStatus.kUseColoredWrench = GetAdvancedOption("wrenchicon") == 1
 GUIUnitStatus.kUseSmallNameplates = GetAdvancedOption("smallnps")
+GUIUnitStatus.kShowWelderIcon = GetAdvancedOption("weldericon")
 
 GUIUnitStatus.kBlackTexture = "ui/black_dot.dds"
 
 local kStatusBgTexture = { [kMarineTeamType] = "ui/unitstatus_marine.dds", [kAlienTeamType] = "ui/unitstatus_alien.dds", [kNeutralTeamType] = "ui/unitstatus_neutral.dds" }
 local kStatusFontColor = { [kMarineTeamType] = Color(kMarineTeamColorFloat), [kAlienTeamType] = Color(kAlienTeamColorFloat), [kNeutralTeamType] = Color(1,1,1,1) }
+
+local kBuildMenuTexture = PrecacheAsset("ui/buildmenu.dds")
+local kStatusIconsTexture = PrecacheAsset("ui/player_status_icons.dds")
+
+local kWelderIconCellInset = { 13, 14, 10, 14 }
+local kWelderIconColor = Color(205 / 255, 245 / 255, 1, 0.8)
+local kWelderIconHeight = 0.96
+local kWelderIconGap = 0.23
+local kWelderIconCenter = 0.43
+local kWelderCarrierUpdateInterval = 0.25
+
+local kMistBadgeSize = 48
+local kMistBadgeGap = 4
+local kMistBadgeColor = Color(140 / 255, 1, 110 / 255, 1)
+local kMistBadgeArrowFraction = 0.46
+local kMistBadgeArrowCoords = { 96, 352, 128, 384 }
 
 local kStatusBgSizeUnscaled = Vector(168, 80, 0)
 
@@ -395,6 +412,33 @@ local function CreateBlipItem(self)
     newBlip.ProgressingIcon:AddChild(newBlip.ActionTextShadow)
     newBlip.ProgressingIcon:AddChild(newBlip.ActionText)
 
+    newBlip.WelderIcon = GUIManager:CreateGraphicItem()
+    newBlip.WelderIcon:SetAnchor(GUIItem.Middle, GUIItem.Top)
+    newBlip.WelderIcon:SetTexture(kBuildMenuTexture)
+    newBlip.WelderIcon:SetColor(kWelderIconColor)
+    newBlip.WelderIcon:SetIsVisible(false)
+    newBlip.statusBg:AddChild(newBlip.WelderIcon)
+
+    local badgeSize = GUIScale(kMistBadgeSize)
+    newBlip.MistBadge = GUIManager:CreateGraphicItem()
+    newBlip.MistBadge:SetAnchor(GUIItem.Middle, GUIItem.Top)
+    newBlip.MistBadge:SetSize(Vector(badgeSize, badgeSize, 0))
+    newBlip.MistBadge:SetPosition(Vector(-badgeSize / 2, -badgeSize - GUIScale(kMistBadgeGap), 0))
+    newBlip.MistBadge:SetTexture(kBuildMenuTexture)
+    newBlip.MistBadge:SetTexturePixelCoordinates(GUIUnpackCoords(GetTextureCoordinatesForIcon(kTechId.NutrientMist)))
+    newBlip.MistBadge:SetColor(kMistBadgeColor)
+    newBlip.MistBadge:SetIsVisible(false)
+    newBlip.statusBg:AddChild(newBlip.MistBadge)
+
+    local arrowSize = badgeSize * kMistBadgeArrowFraction
+    local mistArrow = GUIManager:CreateGraphicItem()
+    mistArrow:SetAnchor(GUIItem.Right, GUIItem.Bottom)
+    mistArrow:SetSize(Vector(arrowSize, arrowSize, 0))
+    mistArrow:SetPosition(Vector(-arrowSize, -arrowSize, 0))
+    mistArrow:SetTexture(kStatusIconsTexture)
+    mistArrow:SetTexturePixelCoordinates(GUIUnpackCoords(kMistBadgeArrowCoords))
+    newBlip.MistBadge:AddChild(mistArrow)
+
     return newBlip
 
 end
@@ -452,6 +496,115 @@ local function AddAbilityBar(blipItem)
     blipItem.AbilityBarBg:AddChild(blipItem.AbilityBar)
 
     blipItem.statusBg:AddChild(blipItem.AbilityBarBg)
+
+end
+
+local welderCarriers = {}
+local nextWelderCarrierUpdate = 0
+
+local function UpdateWelderCarriers()
+
+    local now = Shared.GetTime()
+    if now < nextWelderCarrierUpdate then
+        return
+    end
+    nextWelderCarrierUpdate = now + kWelderCarrierUpdateInterval
+
+    for playerId in pairs(welderCarriers) do
+        welderCarriers[playerId] = nil
+    end
+
+    for _, info in ientitylist(Shared.GetEntitiesWithClassname("PlayerInfoEntity")) do
+
+        local currentTech = info.currentTech
+        if currentTech and currentTech > 0 then
+
+            local techIds = GetTechIdsFromBitMask(currentTech)
+            for i = 1, #techIds do
+                if techIds[i] == kTechId.Welder then
+                    welderCarriers[info.playerId] = true
+                    break
+                end
+            end
+
+        end
+
+    end
+
+end
+
+local welderIconCoords
+local welderIconAspect
+
+local function GetWelderIconCoords()
+
+    if not welderIconCoords then
+
+        local cell = GetTextureCoordinatesForIcon(kTechId.Welder)
+        welderIconCoords =
+        {
+            cell[1] + kWelderIconCellInset[1], cell[2] + kWelderIconCellInset[2],
+            cell[3] - kWelderIconCellInset[3], cell[4] - kWelderIconCellInset[4],
+        }
+        welderIconAspect = (welderIconCoords[3] - welderIconCoords[1]) / (welderIconCoords[4] - welderIconCoords[2])
+
+    end
+
+    return welderIconCoords
+
+end
+
+local function GetLocalPlayerSeesWelderIcons()
+    local player = Client.GetLocalPlayer()
+    return player ~= nil and (player:isa("Marine") or player:isa("Exo") or player:isa("MarineCommander"))
+end
+
+local function UpdateWelderIcon(self, blip, blipData, playerTeamType)
+
+    local nameText = blip.NameText
+    local name = nameText:GetText()
+
+    local show = GUIUnitStatus.kShowWelderIcon and self.visible
+            and blipData.IsPlayer and blipData.TeamType == kMarineTeamType and playerTeamType == kMarineTeamType
+            and nameText:GetIsVisible() and name ~= nil and string.find(name, "%S") ~= nil
+            and GetLocalPlayerSeesWelderIcons()
+
+    if show then
+        UpdateWelderCarriers()
+        show = welderCarriers[blipData.UnitId] or blipData.HasWelder
+    end
+
+    if not show then
+        blip.WelderIcon:SetIsVisible(false)
+        return
+    end
+
+    blip.WelderIcon:SetTexturePixelCoordinates(GUIUnpackCoords(GetWelderIconCoords()))
+
+    local scale = nameText:GetScale()
+    local position = nameText:GetPosition()
+    local nameWidth = nameText:GetTextWidth(name) * scale.x
+    local lineHeight = nameText:GetTextHeight("!") * scale.y
+    local height = lineHeight * kWelderIconHeight
+
+    blip.WelderIcon:SetSize(Vector(height * welderIconAspect, height, 0))
+    blip.WelderIcon:SetPosition(Vector(position.x + nameWidth / 2 + lineHeight * kWelderIconGap,
+            position.y + lineHeight * kWelderIconCenter - height / 2, 0))
+    blip.WelderIcon:SetIsVisible(true)
+
+end
+
+local function UpdateMistBadge(self, blip, blipData, localPlayerIsCommander)
+
+    local show = self.visible and localPlayerIsCommander
+
+    if show then
+        local player = Client.GetLocalPlayer()
+        local unit = Shared.GetEntity(blipData.UnitId)
+        show = player:isa("AlienCommander") and unit ~= nil and HasMixin(unit, "Catalyst") and unit:GetIsCatalystEffective()
+    end
+
+    blip.MistBadge:SetIsVisible(show == true)
 
 end
 
@@ -790,6 +943,9 @@ function GUIUnitStatus:UpdateUnitStatusBlip(blipIndex, localPlayerIsCommander, b
         updateBlip.HintText:SetIsVisible(false)
         updateBlip.MaturityText:SetIsVisible(false)
     end
+
+    UpdateWelderIcon(self, updateBlip, blipData, playerTeamType)
+    UpdateMistBadge(self, updateBlip, blipData, localPlayerIsCommander)
 
 end
 

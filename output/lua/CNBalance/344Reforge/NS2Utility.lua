@@ -193,6 +193,21 @@ function GetTargetOrigin(target)
 
 end
 
+function GetIsSplashBlocked(fromPoint, target)
+    local targetPoint
+    local up = target:GetCoords().yAxis
+    if up.y < 0.7 then
+        if not target:isa("Player") then
+            return false
+        end
+        targetPoint = target:GetOrigin() + up * 0.4
+    else
+        targetPoint = GetTargetOrigin(target) + Vector(0, 0.2, 0)
+    end
+    local trace = Shared.TraceRay(fromPoint, targetPoint, CollisionRep.Move, PhysicsMask.Bullets, EntityFilterOnly(target))
+    return trace.fraction > 0 and trace.fraction < 1 and not trace.entity
+end
+
 function SelectAllHallucinations(player)
 
     DeselectAllUnits(player:GetTeamNumber())
@@ -1619,7 +1634,15 @@ end
 
 local glowPropLocationCache = {}
 
-function GetGlowingPropsForLocation(locationName)
+local function GetGlowingPropOrigins()
+    local origins = {}
+    for i, propLight in ipairs(Client.glowingProps) do
+        origins[i] = propLight:GetCoords().origin
+    end
+    return origins
+end
+
+function GetGlowingPropsForLocation(locationName, origins)
     
     PROFILE("GetGlowingPropsForLocation")
     
@@ -1631,17 +1654,19 @@ function GetGlowingPropsForLocation(locationName)
         return glowPropLocationCache[locationName]
     end
 
+    origins = origins or GetGlowingPropOrigins()
+
     local propList = {}
 
     local locationTransforms = Client.locationList[locationName]
     
     for _, locationTransform in ipairs(locationTransforms) do
 
-        for _, propLight in ipairs(Client.glowingProps) do
+        for i, propLight in ipairs(Client.glowingProps) do
 
             if propLight then
 
-                local lightOrigin = propLight:GetCoords().origin
+                local lightOrigin = origins[i]
                 
                 local transformedPt = locationTransform:TransformPoint(lightOrigin)
                 if transformedPt.x >= -1 and transformedPt.x < 1.0 and
@@ -1674,6 +1699,7 @@ function PrecacheLightsAndProps()
     
     assert(Client)
     
+    local glowOrigins = GetGlowingPropOrigins()
     local idx = 2 -- location names start at 2 for some reason... the string at index 1 is "".
     while true do
         local str = Shared.GetString(idx)
@@ -1683,7 +1709,7 @@ function PrecacheLightsAndProps()
         
         GetLightsForLocation(str)
         GetReflectionProbesForLocation(str)
-        GetGlowingPropsForLocation(str)
+        GetGlowingPropsForLocation(str, glowOrigins)
         
         idx = idx + 1
     end
@@ -2661,8 +2687,8 @@ function AttackMeleeCapsule(weapon, player, damage, range, optionalCoords, altMo
                 if steamId then
                     StatsUI_AddAccuracyStat(steamId, weapon:GetTechId(), lastTarget ~= nil, lastTarget and lastTarget:isa("Onos"), weapon:GetParent():GetTeamNumber())
                 end
+                GetBotAccuracyTracker():AddAccuracyStat(parent:GetClient(), lastTarget ~= nil, kBotAccWeaponGroup.Melee)
             end
-            GetBotAccuracyTracker():AddAccuracyStat(parent:GetClient(), lastTarget ~= nil, kBotAccWeaponGroup.Melee)
         end
     end
 

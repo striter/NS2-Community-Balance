@@ -839,24 +839,22 @@ function BuildTechData()
         [kTechDataPointValue] = kExosuitPointValue,
     })
 
-    --table.insert(techData,  {
-    --    [kTechDataId] = kTechId.Heavy,
-    --    [kTechDataMapName] = Heavy.kMapName,
-    --    [kTechDataDisplayName] = "HEAVY",
-    --    [kTechDataModel] = Heavy.kModelName,
-    --    [kTechDataCostKey] = kHeavyCost,
-    --    [kTechDataSpawnHeightOffset] = kCommanderEquipmentDropSpawnHeight,
-    --})
-    --
-    --table.insert(techData,  {
-    --    [kTechDataId] = kTechId.HeavyMarine,
-    --    [kTechDataDisplayName] = "HEAVYMARINE",
-    --    [kTechDataMapName] = HeavyMarine.kMapName,
-    --    [kTechDataModel] = MarineVariantMixin.kModelNames["male"]["green"],
-    --    [kTechDataMaxHealth] = HeavyMarine.kHealth,
-    --    [kTechDataEngagementDistance] = kPlayerEngagementDistance,
-    --    [kTechDataPointValue] = kHeavyMarinePointValue,
-    --})
+    table.insert(techData, {
+        [kTechDataId] = kTechId.HeavyMarine,
+        [kTechDataDisplayName] = "HEAVYMARINE",
+        [kTechDataMapName] = HeavyMarine.kMapName,
+        [kTechDataModel] = MarineVariantMixin.kModelNames["male"]["green"],
+        [kTechDataMaxExtents] = Vector(Player.kXZExtents, Player.kYExtents, Player.kXZExtents),
+        [kTechDataMaxHealth] = HeavyMarine.kHealth,
+        [kTechDataEngagementDistance] = kPlayerEngagementDistance,
+    })
+
+    table.insert(techData, {
+        [kTechDataId] = kTechId.ReadyRoomHeavy,
+        [kTechDataDisplayName] = "READY_ROOM_HEAVY",
+        [kTechDataMapName] = ReadyRoomHeavy.kMapName,
+        [kTechDataMaxExtents] = Vector(Player.kXZExtents, Player.kYExtents, Player.kXZExtents),
+    })
 
     ----- Aliens
 

@@ -131,9 +131,10 @@ function Flamethrower:ApplyConeDamage(player)
 
         local hitEntities = GetEntitiesWithMixinWithinXZRange("Live", endPoint, self.kDamageRadius)
         local damageHeight =  self.kDamageRadius / 2
+        local losOrigin = trace.fraction > 0 and endPoint + normal * 0.1
         for i = 1, #hitEntities do
             local ent = hitEntities[i]
-            if ent ~= traceEnt and ent:GetCanTakeDamage() and math.abs(endPoint.y - ent:GetOrigin().y) <= damageHeight then
+            if ent ~= traceEnt and ent:GetCanTakeDamage() and math.abs(endPoint.y - ent:GetOrigin().y) <= damageHeight and (not losOrigin or not GetIsSplashBlocked(losOrigin, ent)) then
                 table.insert(ents, ent)
             end
         end

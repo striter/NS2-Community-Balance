@@ -55,6 +55,16 @@ function Plugin:CreateCommands()
     :AddParam{ Type = "number", Min = 1, Max = 2, Help = "Team number (1=Marine, 2=Alien)" }
     :AddParam{ Type = "number", Min = -200,Max=200, Help = "Amount of resources" }
     :Help( "Give resources to a team." )
+
+    local function AdminReadyRoomHeavy( _client )
+        local player = _client:GetControllingPlayer()
+        if player and player:GetTeamNumber() == kTeamReadyRoom and player:isa("Player") and not player:isa("ReadyRoomHeavy") then
+            player:Replace( ReadyRoomHeavy.kMapName, player:GetTeamNumber() )
+        end
+    end
+
+    self:BindCommand( "sh_rrheavy", "rrheavy", AdminReadyRoomHeavy )
+    :Help( "变身成重装兵." )
 end
 
 return Plugin

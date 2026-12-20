@@ -294,6 +294,8 @@ kRelevantToTeam2Commander   = 8
 kRelevantToTeam1            = bit.bor(kRelevantToTeam1Unit, kRelevantToTeam1Commander)
 kRelevantToTeam2            = bit.bor(kRelevantToTeam2Unit, kRelevantToTeam2Commander)
 kRelevantToReadyRoom        = 16
+kRelevantToTeam1Public      = 32
+kRelevantToTeam2Public      = 64
 
 -- Hive sight constants
 kBlipType = enum( {'Undefined', 'Friendly', 'FriendlyUnderAttack', 'Sighted', 'TechPointStructure', 'NeedHealing', 'FollowMe', 'Chuckle', 'Pheromone', 'Parasited' } )
@@ -374,6 +376,9 @@ kInvertedMouseOptionsKey = "input/mouse/invert"
 kLastServerConnected = "lastConnectedServer"
 kLastServerPassword  = "lastServerPassword"
 kLastServerMapName  = "lastServerMapName"
+kLastServerUnranked = "lastServerUnranked"
+kLastServerName = "lastServerName"
+kLastServerNameAddress = "lastServerNameAddress"
 
 kPhysicsGpuAccelerationKey = "physics/gpu-acceleration"
 kGraphicsXResolutionOptionsKey = "graphics/display/x-resolution"
@@ -783,6 +788,14 @@ kAuricGorgeBabblerItemId    = 15013--
 kAuricGorgeBabblerEggItemId = 15014--
 kAuricTunnelItemId          = 15015--
 
+--Winter (seasonal, see GUIGameEnd.lua)
+kWinterSkulkItemId          = 16001
+kWinterGorgeItemId          = 16002
+kWinterLerkItemId           = 16003
+kWinterFadeItemId           = 16004
+kWinterOnosItemId           = 16005
+kWinterStructuresItemId     = 16006
+
 --"Special" Skulks
 kWidowSkulkItemId           = 12101--
 kTanithSkulkItemId          = 12102--
@@ -880,7 +893,7 @@ kDlcOnlyPurchasableItems =
     kSandstormPistolItemId,
     kSandstormShotgunItemId,
     kSandstormFlamethrowerItemId,
-    kSandstormGrenadelauncherItemId,
+    kSandstormGrenadeLauncherItemId,
     kSandstormExosuitItemId,
     kSandstormWelderItemId,
     kSandstormAxeItemId,
@@ -986,7 +999,7 @@ kItemDlcData[kDlcBmacElitePackId] =
 
 
 
-kSkulkVariants = enum({ "normal", "kodiak", "abyss", "shadow", "reaper", "nocturne", "toxin", "auric", "widow", "sleuth", "tanith" })
+kSkulkVariants = enum({ "normal", "kodiak", "abyss", "shadow", "reaper", "nocturne", "toxin", "auric", "widow", "sleuth", "tanith", "winter" })
 kSkulkVariantsData =
 {
     [kSkulkVariants.normal] = { displayName = "Normal", modelFilePart = "", viewModelFilePart = "" },
@@ -1073,6 +1086,20 @@ kSkulkVariantsData =
             "models/alien/skulk/skulk_toxin.material",
         }
     },
+    [kSkulkVariants.winter] =
+    {
+        itemId = kWinterSkulkItemId,
+        displayName = "Winter",
+        modelFilePart = "",
+        viewModelFilePart = "",
+        worldMaterial = "models/alien/skulk/skulk_winter.material",
+        worldMaterialIndex = 0,
+        viewMaterials =
+        {
+            "models/alien/skulk/skulk_view_winter.material",
+            "models/alien/skulk/skulk_winter.material",
+        }
+    },
     [kSkulkVariants.auric] = 
     { 
         itemId = kAuricSkulkItemId, 
@@ -1132,7 +1159,7 @@ kSkulkVariantsData =
 }
 kDefaultSkulkVariant = kSkulkVariants.normal
 
-kGorgeVariants = enum({ "normal", "kodiak", "abyss", "shadow", "reaper", "nocturne", "toxin", "auric" })
+kGorgeVariants = enum({ "normal", "kodiak", "abyss", "shadow", "reaper", "nocturne", "toxin", "auric", "winter" })
 kGorgeVariantsData =
 {
     [kGorgeVariants.normal] = { displayName = "Normal", modelFilePart = "", viewModelFilePart = "" },
@@ -1191,6 +1218,16 @@ kGorgeVariantsData =
         viewModelFilePart = "",
         worldMaterial = "models/alien/gorge/gorge_kodiak.material",
         worldMaterialIndex = 0,
+    },
+    [kGorgeVariants.winter] =
+    {
+        itemId = kWinterGorgeItemId,
+        displayName = "Winter",
+        modelFilePart = "",
+        viewModelFilePart = "",
+        worldMaterial = "models/alien/gorge/gorge_winter.material",
+        worldMaterialIndex = 0,
+        viewMaterial = "models/alien/gorge/gorge_view_winter.material",
     },
     [kGorgeVariants.auric] = 
     { 
@@ -1366,7 +1403,7 @@ kBabblerEggVariantsData =
 }
 kDefaultBabblerEggVariant = kBabblerEggVariants.normal
 
-kHydraVariants = enum({ "normal", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Auric" })
+kHydraVariants = enum({ "normal", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Auric", "Winter" })
 kHydraVariantsData = 
 {
     [kHydraVariants.normal] = { displayName = "Normal" },
@@ -1411,6 +1448,13 @@ kHydraVariantsData =
         worldMaterial = "models/alien/hydra/hydra_kodiak.material",
         worldMaterialIndex = 0,
     },
+    [kHydraVariants.Winter] =
+    {
+        itemId = kWinterGorgeItemId,
+        displayName = "Winter",
+        worldMaterial = "models/alien/hydra/hydra_winter.material",
+        worldMaterialIndex = 0,
+    },
     [kHydraVariants.Auric] = 
     { 
         itemId = kAuricGorgeHydraItemId, 
@@ -1422,7 +1466,7 @@ kHydraVariantsData =
 }
 kDefaultHydraVariant = kHydraVariants.normal
 
-kLerkVariants = enum({ "normal", "kodiak", "abyss", "shadow", "reaper", "nocturne", "toxin", "auric" })
+kLerkVariants = enum({ "normal", "kodiak", "abyss", "shadow", "reaper", "nocturne", "toxin", "auric", "winter" })
 kLerkVariantsData =
 {
     [kLerkVariants.normal] = { displayName = "Normal", modelFilePart = "", viewModelFilePart = "" },
@@ -1482,6 +1526,16 @@ kLerkVariantsData =
         worldMaterial = "models/alien/lerk/lerk_kodiak.material",
         worldMaterialIndex = 0,
     },
+    [kLerkVariants.winter] =
+    {
+        itemId = kWinterLerkItemId,
+        displayName = "Winter",
+        modelFilePart = "",
+        viewModelFilePart = "",
+        worldMaterial = "models/alien/lerk/lerk_winter.material",
+        worldMaterialIndex = 0,
+        viewMaterial = "models/alien/lerk/lerk_view_winter.material",
+    },
     [kLerkVariants.auric]  = 
     { 
         itemId = kAuricLerkItemId, 
@@ -1495,7 +1549,7 @@ kLerkVariantsData =
 }
 kDefaultLerkVariant = kLerkVariants.normal
 
-kFadeVariants = enum({ "normal", "kodiak", "abyss", "shadow", "reaper", "nocturne", "toxin", "auric" })
+kFadeVariants = enum({ "normal", "kodiak", "abyss", "shadow", "reaper", "nocturne", "toxin", "auric", "winter" })
 kFadeVariantsData =
 {
     [kFadeVariants.normal] = { displayName = "Normal", modelFilePart = "", viewModelFilePart = "" },
@@ -1556,6 +1610,16 @@ kFadeVariantsData =
         worldMaterialIndex = 0,
         viewMaterial = "models/alien/fade/fade_abyss_view.material"
     },
+    [kFadeVariants.winter] =
+    {
+        itemId = kWinterFadeItemId,
+        displayName = "Winter",
+        modelFilePart = "",
+        viewModelFilePart = "",
+        worldMaterial = "models/alien/fade/fade_winter.material",
+        worldMaterialIndex = 0,
+        viewMaterial = "models/alien/fade/fade_view.material",
+    },
     [kFadeVariants.auric] = 
     { 
         itemId = kAuricFadeItemId,
@@ -1569,7 +1633,7 @@ kFadeVariantsData =
 }
 kDefaultFadeVariant = kFadeVariants.normal
 
-kOnosVariants = enum({ "normal", "kodiak", "abyss", "shadow", "reaper", "nocturne", "toxin", "auric" })
+kOnosVariants = enum({ "normal", "kodiak", "abyss", "shadow", "reaper", "nocturne", "toxin", "auric", "winter" })
 kOnosVariantsData =
 {
     [kOnosVariants.normal] = { displayName = "Normal", modelFilePart = "", viewModelFilePart = "" },
@@ -1650,6 +1714,20 @@ kOnosVariantsData =
             "models/alien/onos/onos_kodiak.material",
         }
     },
+    [kOnosVariants.winter] =
+    {
+        itemId = kWinterOnosItemId,
+        displayName = "Winter",
+        modelFilePart = "",
+        viewModelFilePart = "",
+        worldMaterial = "models/alien/onos/onos_winter.material",
+        worldMaterialIndex = 0,
+        viewMaterials =
+        {
+            "models/alien/onos/onos_view_winter.material",
+            "models/alien/onos/onos_winter.material",
+        }
+    },
     [kOnosVariants.auric] = 
     { 
         itemId = kAuricOnosItemId, 
@@ -1668,7 +1746,7 @@ kOnosVariantsData =
 kDefaultOnosVariant = kOnosVariants.normal
 
 
-kAlienStructureVariants = enum({ "Default", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Unearthed", "Auric" })
+kAlienStructureVariants = enum({ "Default", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Unearthed", "Auric", "Winter" })
 kAlienStructureVariantsData =
 {
     [ kAlienStructureVariants.Default ] = { displayName = "Normal" },
@@ -1743,6 +1821,16 @@ kAlienStructureVariantsData =
             ["Hive"] = "models/alien/hive/hive_shadow.material",
         }
     },
+    [ kAlienStructureVariants.Winter ] =
+    {
+        itemId = kWinterStructuresItemId,
+        displayName = "Winter",
+        worldMaterialIndex = 0,
+        worldMaterials =
+        {
+            ["Hive"] = "models/alien/hive/hive_winter.material",
+        }
+    },
     [ kAlienStructureVariants.Auric ] = 
     { 
         itemId = kAuricHiveItemId,
@@ -1756,7 +1844,7 @@ kAlienStructureVariantsData =
 }
 kDefaultAlienStructureVariant = kAlienStructureVariants.Default
 
-kEggVariants = enum({ "Default", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Unearthed", "Auric" })
+kEggVariants = enum({ "Default", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Unearthed", "Auric", "Winter" })
 kEggVariantsData = 
 {
     [ kEggVariants.Default ] = { displayName = "Normal" },
@@ -1838,6 +1926,17 @@ kEggVariantsData =
             ["Embryo"] = "models/alien/egg/egg_shadow.material",
         }
     },
+    [ kEggVariants.Winter ] =
+    {
+        itemId = kWinterStructuresItemId,
+        displayName = "Winter",
+        worldMaterialIndex = 0,
+        worldMaterials =
+        {
+            ["Egg"] = "models/alien/egg/egg_winter.material",
+            ["Embryo"] = "models/alien/egg/egg_winter.material",
+        }
+    },
     [ kEggVariants.Auric ] = 
     { 
         itemId = kAuricEggItemId,
@@ -1852,7 +1951,7 @@ kEggVariantsData =
 }
 kDefaultEggVariant = kEggVariants.Default
 
-kHarvesterVariants = enum({ "Default", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Unearthed", "Auric" })
+kHarvesterVariants = enum({ "Default", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Unearthed", "Auric", "Winter" })
 kHarvesterVariantsData = 
 {
     [ kHarvesterVariants.Default ] = { displayName = "Normal" },
@@ -1905,6 +2004,13 @@ kHarvesterVariantsData =
         worldMaterialIndex = 0,
         worldMaterial = "models/alien/harvester/harvester_shadow.material",
     },
+    [ kHarvesterVariants.Winter ] =
+    {
+        itemId = kWinterStructuresItemId,
+        displayName = "Winter",
+        worldMaterialIndex = 0,
+        worldMaterial = "models/alien/harvester/harvester_winter.material",
+    },
     [ kHarvesterVariants.Auric ] = 
     { 
         itemId = kAuricHarvesterItemId,
@@ -1915,10 +2021,17 @@ kHarvesterVariantsData =
 }
 kDefaultHarvesterVariant = kHarvesterVariants.Default
 
-kAlienCystVariants = enum({ "Default", "Auric" })
+kAlienCystVariants = enum({ "Default", "Auric", "Winter" })
 kAlienCystVariantsData = 
 {
     [kAlienCystVariants.Default] = { displayName = "Normal" },
+    [kAlienCystVariants.Winter] =
+    {
+        itemId = kWinterStructuresItemId,
+        displayName = "Winter",
+        worldMaterialIndex = 0,
+        worldMaterial = "models/alien/cyst/cyst_winter.material",
+    },
     [kAlienCystVariants.Auric] = 
     {
         displayName = "Auric",
@@ -1929,10 +2042,21 @@ kAlienCystVariantsData =
 }
 kDefaultAlienCystVariant = kAlienCystVariants.Default
 
-kAlienDrifterVariants = enum({ "Default", "Auric" })
+kAlienDrifterVariants = enum({ "Default", "Auric", "Winter" })
 kAlienDrifterVariantsData = 
 {
     [kAlienDrifterVariants.Default] = { displayName = "Normal" },
+    [kAlienDrifterVariants.Winter] =
+    {
+        itemId = kWinterStructuresItemId,
+        displayName = "Winter",
+        worldMaterialIndex = 0,
+        worldMaterials =
+        {
+            ["Drifter"] = "models/alien/drifter/drifter_winter.material",
+            ["DrifterEgg"] = "models/alien/cocoon/cocoon.material",
+        }
+    },
     [kAlienDrifterVariants.Auric] = 
     {
         displayName = "Auric",
@@ -3066,7 +3190,7 @@ kHMGVariantsData =
 kDefaultHMGVariant = kHMGVariants.normal
 
 
-kMarineStructureVariants = enum({ "Default", "Kodiak", "Tundra", "Forge", "Sandstorm", "Chroma" })
+kMarineStructureVariants = enum({ "Default", "Kodiak", "Tundra", "Forge", "Sandstorm", "Chroma", "Winter" })
 kMarineStructureVariantsData = 
 {
     [ kMarineStructureVariants.Default ] = { displayName = "Normal" },
@@ -3127,6 +3251,20 @@ kMarineStructureVariantsData =
         },
         worldMaterialIndex = 0,
     },
+    [ kMarineStructureVariants.Winter ] =
+    {
+        itemId = kWinterStructuresItemId,
+        displayName = "Winter",
+        worldMaterials =
+        {
+            ["CommandStation"] =
+            {
+                { idx = 0, mat = "models/marine/command_station/command_station_winter.material" },
+                { idx = 1, mat = "models/marine/command_station/command_station_display_winter.material" },
+            },
+        },
+        worldMaterialIndex = 0,
+    },
     [ kMarineStructureVariants.Chroma ] = 
     { 
         itemId = kChromaCommandStationItemId,
@@ -3144,7 +3282,7 @@ kMarineStructureVariantsData =
 }
 kDefaultMarineStructureVariant = kMarineStructureVariants.Default
 
-kExtractorVariants = enum({ "Default", "Kodiak", "Tundra", "Forge", "Sandstorm", "Chroma" })
+kExtractorVariants = enum({ "Default", "Kodiak", "Tundra", "Forge", "Sandstorm", "Chroma", "Winter" })
 kExtractorVariantsData = 
 {
     [ kExtractorVariants.Default ] = { displayName = "Normal" },
@@ -3175,6 +3313,13 @@ kExtractorVariantsData =
         displayName = "Kodiak",
         worldMaterial = "models/marine/extractor/extractor_kodiak.material",
         worldMaterialIndex = 0,
+    },
+    [ kExtractorVariants.Winter ] =
+    {
+        itemId = kWinterStructuresItemId,
+        displayName = "Winter",
+        worldMaterialIndex = 0,
+        worldMaterial = "models/marine/extractor/extractor_winter.material",
     },
     [ kExtractorVariants.Chroma ] = 
     { 

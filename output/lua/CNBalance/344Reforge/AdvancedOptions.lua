@@ -105,6 +105,31 @@ MoveAdvancedOptionToCategory(kGameCategory, "drawviewmodel_lerk")
 MoveAdvancedOptionToCategory(kGameCategory, "drawviewmodel_fade")
 MoveAdvancedOptionToCategory(kGameCategory, "drawviewmodel_onos")
 
+AdvancedOptions["fadeCrouchMode"] =
+{
+	label = Locale.ResolveString("OPTION_FADE_CROUCH") .. ": ",
+	tooltip = Locale.ResolveString("OPTION_FADE_CROUCH_TOOLTIP"),
+	category = kGameCategory,
+
+	guiType = "dropdown",
+	optionPath = "fade_crouch_mode",
+	optionType = "string",
+	default = "auto",
+	choices =
+	{
+		Locale.ResolveString("OPTION_FADE_CROUCH_HOLD"),
+		Locale.ResolveString("OPTION_FADE_CROUCH_TOGGLE"),
+		Locale.ResolveString("OPTION_FADE_CROUCH_AUTO"),
+	},
+	optionValues = { "hold", "toggle", "auto" },
+
+	immediateUpdate = function(self)
+		if Fade then
+			Fade.kCrouchMode = self:GetValue()
+		end
+	end,
+}
+
 MoveAdvancedOptionToCategory(kGeneralCategory, "castermode")
 MoveAdvancedOptionToCategory(kGeneralCategory, "deathstats")
 
@@ -118,3 +143,4 @@ MoveAdvancedOptionToCategory(kCommanderCategory, "commqueue_playeronly")
 MoveAdvancedOptionToCategory(kCommanderCategory, "researchtimetooltip")
 MoveAdvancedOptionToCategory(kCommanderCategory, "commhighlight")
 MoveAdvancedOptionToCategory(kCommanderCategory, "commhighlightcolor")
+MoveAdvancedOptionToCategory(kCommanderCategory, "commhotkeylabels")

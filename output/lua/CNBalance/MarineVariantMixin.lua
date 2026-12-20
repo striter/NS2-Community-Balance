@@ -55,7 +55,8 @@ if Server then
                 self.variant = self.GetVariantOverride and self:GetVariantOverride(data.marineVariant) or data.marineVariant -- data.marineVariant
                 local modelName = self:GetVariantModel()
                 assert(modelName ~= "")
-                self:SetModel(modelName, MarineVariantMixin.kMarineAnimationGraph)
+                local graphName = self.GetAnimationGraph and self:GetAnimationGraph() or MarineVariantMixin.kMarineAnimationGraph
+                self:SetModel(modelName, graphName)
             else
                 Print("ERROR: Client tried to request marine variant they do not have yet")
             end

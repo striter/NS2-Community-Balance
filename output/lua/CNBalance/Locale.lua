@@ -310,6 +310,8 @@ if Locale.kTranslateMessage then
     Locale.kTranslateMessage["VOTE_RANDOM_SCALE_QUERY"]="给所有人随机大小?"
     Locale.kTranslateMessage["CNBATTERY_POWERED"] = "%s 电池供电"
     Locale.kTranslateMessage["CNBATTERY_POWERED_SLOTS"] = "%s 电池供电(%d/%d)"
+    Locale.kTranslateMessage["HEAVYMARINE"] = "重装陆战队员"
+    Locale.kTranslateMessage["READY_ROOM_HEAVY"] = "重装陆战队员"
 end
 
 if Locale.kLocales then
@@ -585,4 +587,6 @@ if Locale.kLocales then
     Locale.kLocales["VOTE_RANDOM_SCALE_QUERY"]="Dispatch everyone random scale?"
     Locale.kLocales["CNBATTERY_POWERED"] = "%s Battery Power"
     Locale.kLocales["CNBATTERY_POWERED_SLOTS"] = "%s Battery Power (%d/%d)"
+    Locale.kLocales["HEAVYMARINE"] = "Heavy Marine"
+    Locale.kLocales["READY_ROOM_HEAVY"] = "Heavy Marine"
 end

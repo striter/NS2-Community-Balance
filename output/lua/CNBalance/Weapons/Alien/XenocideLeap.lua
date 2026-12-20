@@ -113,6 +113,7 @@ function XenocideLeap:OnPrimaryAttack(player)
         if not self.xenociding then
 
             TriggerXenocide(self, player)
+            player:DeductAbilityEnergy(self:GetEnergyCost())
             self.xenociding = true
 
         else

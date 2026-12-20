@@ -171,6 +171,10 @@ end
 function OnCommandGorgeBuildStructure(client, message)
 
     local player = client:GetControllingPlayer()
+    if not player then
+        return
+    end
+
     local origin, direction, structureIndex, lastClickedPosition, lastClickedPositionNormal = ParseGorgeBuildMessage(message)
     
     local dropStructureAbility = player:GetWeapon(DropStructureAbility.kMapName)
@@ -188,6 +192,10 @@ end
 function OnCommandMutePlayer(client, message)
 
     local player = client:GetControllingPlayer()
+    if not player then
+        return
+    end
+
     local muteClientIndex, setMute = ParseMutePlayerMessage(message)
     player:SetClientMuted(muteClientIndex, setMute)
     
@@ -196,7 +204,7 @@ end
 function OnCommandCommClickSelect(client, message)
 
     local player = client:GetControllingPlayer()
-    if player:GetIsCommander() then
+    if player and player:GetIsCommander() then
         player:ClickSelectEntities(ParseCommClickSelectMessage(message))
     end
     
@@ -205,7 +213,7 @@ end
 function OnCommandSelectUnit(client, message)
 
     local player = client:GetControllingPlayer()
-    if player:isa("Commander") then
+    if player and player:isa("Commander") then
     
         local teamNumber, unit, selected, keepSelection = ParseSelectUnitMessage(message)
         
@@ -305,9 +313,11 @@ local function OnCommandCommPing(client, message)
     if Server then
     
         local player = client:GetControllingPlayer()
-        if player then
+        if player and player:isa("Commander") then
             local team = player:GetTeam()
-            team:SetCommanderPing(message.position)
+            if team and team.SetCommanderPing then
+                team:SetCommanderPing(message.position)
+            end
         end
     
     end
@@ -389,13 +399,18 @@ function CreateVoiceMessage(player, voiceId)  --FIXME bigmac (need to use enum)
 
 end
 
+local kVoiceMessagesPerSecondAdded = 1
+local kMaxVoiceMessagesInBucket = 3
+
 local function OnVoiceMessage(client, message)
 
     local voiceId = ParseVoiceMessage(message)
     local player = client:GetControllingPlayer()
+
+    client.voiceMessageTokenBucket = client.voiceMessageTokenBucket or CreateTokenBucket(kVoiceMessagesPerSecondAdded, kMaxVoiceMessagesInBucket)
     
-    if player then
-        CreateVoiceMessage(player, voiceId)  
+    if player and client.voiceMessageTokenBucket:RemoveTokens(1) then
+        CreateVoiceMessage(player, voiceId)
     end
 
 end
@@ -469,6 +484,16 @@ local function OnSwitchFirstPersonSpectatePlayer(client, message)
     
 end
 Server.HookNetworkMessage("SwitchFirstPersonSpectatePlayer", OnSwitchFirstPersonSpectatePlayer)
+
+local function OnSpectatorTechTree(client, message)
+
+    local player = client and client:GetControllingPlayer()
+    if not kNSLPluginBuild and player and player:isa("Spectator") and player:GetTeamNumber() == kSpectatorIndex then
+        player.requestedTechTreeTeam = message.teamNumber
+    end
+
+end
+Server.HookNetworkMessage("SpectatorTechTree", OnSpectatorTechTree)
 
 local function OnSetPlayerVariant(client, message)
     

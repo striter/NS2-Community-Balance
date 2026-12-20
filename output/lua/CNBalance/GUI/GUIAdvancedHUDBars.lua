@@ -42,6 +42,186 @@ local kBarRightTextures = { kBottomBar1MainTexture, kBottomBar2RightTexture, kCe
 local kBottomBar1SecSizeProportion = 0.925
 local crosshairScale = 1
 
+local kShieldBarInward = 23 / 64
+local kShieldSegments = { "babbler", "vampirism", "mucous" }
+local kShieldSegmentColors =
+{
+	babbler = Color(222 / 255, 184 / 255, 120 / 255, 1),
+	vampirism = Color(70 / 255, 1, 90 / 255, 1),
+	mucous = Color(190 / 255, 160 / 255, 1, 1),
+}
+local kShieldTextColor = Color(0, 1, 0.2, 1)
+local kShieldTextGap = 6
+
+local function CreateShieldBarItem(self)
+
+	local item = self:CreateAnimatedGraphicItem()
+	item:SetAnchor(leftBarXAnchor[1], yAnchor[1])
+	item:SetLayer(kGUILayerPlayerHUD)
+	item:SetIsScaling(false)
+	item:SetTexture(kCenterBarTexture)
+	item:SetIsVisible(false)
+	return item
+
+end
+
+local function CreateShieldBarText(self, color)
+
+	local item = self:CreateAnimatedTextItem()
+	item:SetAnchor(GUIItem.Middle, GUIItem.Center)
+	item:SetFontName(kFontName)
+	item:SetTextAlignmentX(GUIItem.Align_Max)
+	item:SetLayer(kGUILayerPlayerHUD)
+	item:SetIsScaling(false)
+	item:SetColor(color)
+	item:SetScale(GetScaledVector())
+	GUIMakeFontScale(item)
+	item:SetIsVisible(false)
+	return item
+
+end
+
+local function CreateShieldBar(self)
+
+	local bar = {}
+	bar.x = leftBarXOffset[1] - kBarSize[1].x * (1 - kShieldBarInward)
+
+	bar.track = CreateShieldBarItem(self)
+	bar.track:SetTexturePixelCoordinates(GUIUnpackCoords(kBarBgTexCoords))
+	bar.track:SetSize(Vector(kBarSize[1].x, -kBarSize[1].y, 0))
+	bar.track:SetPosition(Vector(bar.x, yOffset[1], 0))
+
+	bar.segments = {}
+	for i = 1, #kShieldSegments do
+		local segment = CreateShieldBarItem(self)
+		segment:SetColor(kShieldSegmentColors[kShieldSegments[i]])
+		bar.segments[kShieldSegments[i]] = segment
+	end
+
+	bar.textBg = CreateShieldBarText(self, Color(0, 0, 0, 1))
+	bar.text = CreateShieldBarText(self, kShieldTextColor)
+
+	bar.amounts = {}
+	bar.lastTotal = -1
+
+	self.shieldBar = bar
+
+end
+
+local function DestroyShieldBar(self)
+
+	local bar = self.shieldBar
+	if bar then
+
+		bar.track:Destroy()
+		for _, segment in pairs(bar.segments) do
+			segment:Destroy()
+		end
+		bar.textBg:Destroy()
+		bar.text:Destroy()
+
+		self.shieldBar = nil
+
+	end
+
+end
+
+local function HideShieldBar(bar)
+
+	bar.track:SetIsVisible(false)
+	for _, segment in pairs(bar.segments) do
+		segment:SetIsVisible(false)
+	end
+	bar.textBg:SetIsVisible(false)
+	bar.text:SetIsVisible(false)
+
+end
+
+local function PlaceShieldBarText(bar, player)
+
+	local template = string.gsub(string.format("%d / %d", math.floor(player:GetMaxHealth()), math.floor(player:GetMaxArmor())), "%d", "0")
+	if template == bar.textTemplate then
+		return
+	end
+	bar.textTemplate = template
+
+	local width = bar.text:GetTextWidth(template) * bar.text:GetScale().x
+	local right = leftBarXOffset[1] / 2 - GUIScale(12) - width / 2 - GUIScale(kShieldTextGap)
+	local y = kBarSize[1].y / 2 + GUIScale(8)
+
+	bar.text:SetPosition(Vector(right, y, 0))
+	bar.textBg:SetPosition(Vector(right + GUIScale(2), y + GUIScale(2), 0))
+
+end
+
+local function UpdateShieldBar(self, player)
+
+	local bar = self.shieldBar
+
+	if not player:isa("Alien") or player:isa("Embryo") then
+		HideShieldBar(bar)
+		return
+	end
+
+	local amounts = bar.amounts
+	amounts.mucous = player.GetMuscousShieldAmount and math.ceil(player:GetMuscousShieldAmount()) or 0
+	amounts.babbler = player.GetBabblerShieldAmount and math.ceil(player:GetBabblerShieldAmount()) or 0
+	amounts.vampirism = HasMixin(player, "Shieldable") and math.ceil(player:GetOverShieldAmount()) or 0
+
+	local total = amounts.mucous + amounts.babbler + amounts.vampirism
+	if total <= 0 then
+		HideShieldBar(bar)
+		return
+	end
+
+	local full = 0
+	if player.GetMaxShieldAmount then
+		full = full + player:GetMaxShieldAmount()
+	end
+	if player.GetMaxBabblerShieldAmount then
+		full = full + player:GetMaxBabblerShieldAmount()
+	end
+	if HasMixin(player, "Shieldable") then
+		full = full + player:GetMaxOverShieldAmount() * player:GetBaseHealth() / player:GetMaxHealth()
+	end
+	if full <= 0 then
+		full = total
+	end
+
+	bar.track:SetIsVisible(true)
+
+	local from = 0
+	for i = 1, #kShieldSegments do
+
+		local name = kShieldSegments[i]
+		local segment = bar.segments[name]
+		local to = math.min(from + amounts[name] / full, 1)
+
+		if to > from then
+			segment:SetPosition(Vector(bar.x, yOffset[1] - kBarSize[1].y * from, 0))
+			segment:SetSize(Vector(kBarSize[1].x, -kBarSize[1].y * (to - from), 0))
+			segment:SetTexturePixelCoordinates(kBarTexCoords[1], kBarTexCoords[2] - kBarTexCoords[2] * from, kBarTexCoords[3], kBarTexCoords[2] - kBarTexCoords[2] * to)
+			segment:SetIsVisible(true)
+		else
+			segment:SetIsVisible(false)
+		end
+
+		from = to
+
+	end
+
+	PlaceShieldBarText(bar, player)
+
+	if total ~= bar.lastTotal then
+		bar.lastTotal = total
+		bar.text:SetText(tostring(total))
+		bar.textBg:SetText(tostring(total))
+	end
+	bar.text:SetIsVisible(true)
+	bar.textBg:SetIsVisible(true)
+
+end
+
 function GUIAdvancedHUDBars:Initialize()
 
 	GUIAnimatedScript.Initialize(self)
@@ -197,6 +377,10 @@ function GUIAdvancedHUDBars:Initialize()
 	self.lastReserveAmmo = -1
 	self.lastHealth = -1
 	self.lastArmor = -1
+
+	if hudbars == 1 and not isMarine and GetAdvancedOption("shieldbar_a") then
+		CreateShieldBar(self)
+	end
 	
 	HelpScreen_AddObserver(self)
 	
@@ -230,6 +414,7 @@ function GUIAdvancedHUDBars:Uninitialize()
 		self.reserveBar:Destroy()
 		self.reserveBar = nil
 	end
+	DestroyShieldBar(self)
 	
 	HelpScreen_RemoveObserver(self)
 
@@ -259,7 +444,7 @@ function GUIAdvancedHUDBars:Update(deltaTime)
 
 	if player and player:GetIsAlive() and self.vis then
 
-		local hideRight = hudbars == 1 and GetExoWeaponBarsHolder(player) ~= nil
+		local hideRight = hudbars == 1 and select(3, GetExoWeaponBarsHolder(player)) == true
 
 		self.leftBarBg:SetIsVisible(true)
 		self.rightBarBg:SetIsVisible(not hideRight)
@@ -397,6 +582,10 @@ function GUIAdvancedHUDBars:Update(deltaTime)
 			self.reserveBar:SetColor(kWhite)
 		end
 
+		if self.shieldBar then
+			UpdateShieldBar(self, player)
+		end
+
 	else
 		self.healthBar:SetIsVisible(false)
 		self.armorBar:SetIsVisible(false)
@@ -411,6 +600,9 @@ function GUIAdvancedHUDBars:Update(deltaTime)
 		self.reloadIndicatorTextBG:SetIsVisible(false)
 		if self.reserveBar then
 			self.reserveBar:SetIsVisible(false)
+		end
+		if self.shieldBar then
+			HideShieldBar(self.shieldBar)
 		end
 	end
 

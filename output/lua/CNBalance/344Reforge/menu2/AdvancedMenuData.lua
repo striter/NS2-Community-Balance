@@ -106,7 +106,11 @@ local function CreateDropdownEntry(option, optionKey)
 	else
 
 		for i, v in ipairs(option.choices) do
-			table.insert(choices, {value = i - 1, displayString = v})
+			local value = i - 1
+			if option.optionValues then
+				value = option.optionValues[i]
+			end
+			table.insert(choices, {value = value, displayString = v})
 		end
 	end
 
@@ -471,6 +475,7 @@ local kAdvancedOptionDisplayOrder =
 	"alienStructurePlacement",
 	"marineStructurePlacement",
 	"improvedRotationPlacement",
+	"commhotkeylabels",
 	-- GAME
 	"alien_weaponslots",
 	"drawviewmodel",
@@ -484,6 +489,7 @@ local kAdvancedOptionDisplayOrder =
 	"drawviewmodel_onos",
 	"autopickup",
 	"autopickupbetter",
+	"fadeCrouchMode",
 	-- GENERAL
 	"deathstats",
 	"castermode",

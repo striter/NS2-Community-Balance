@@ -222,7 +222,7 @@ if Server then
     end
 
     function Web:SetVariant(gorgeVariant)
-        self.variant = gorgeVariant
+        self.variant = 1
     end
 
 end

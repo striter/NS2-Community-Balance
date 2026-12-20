@@ -1229,6 +1229,7 @@ Shared.RegisterNetworkMessage("DebugGrenades", kDebugGrenades)
 
 Shared.RegisterNetworkMessage( "TechNodeBase", kTechNodeBaseMessage )
 Shared.RegisterNetworkMessage( "ClearTechTree", {} )
+Shared.RegisterNetworkMessage( "SpectatorTechTree", { teamNumber = "integer (1 to 2)" } )
 
 local kCommunicationStatusMessage =
 {

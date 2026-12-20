@@ -20,9 +20,9 @@ if Client then
         end
     end
 
-    function HitSounds_SyncOptions()
-        kHitSoundVol = GetOptionsMenu():GetOptionWidget("hitSoundVolume"):GetValue()
-        kHitSoundPitch = GetOptionsMenu():GetOptionWidget("hitSoundPitch"):GetValue()
+    function HitSounds_SyncOptions(volume, pitch)
+        kHitSoundVol = Clamp(volume or Client.GetOptionFloat("hitsound-vol", 0.25), 0, 1)
+        kHitSoundPitch = Clamp(pitch or Client.GetOptionFloat("hitsound-pitch", 0), -2, 2)
     end
 
 end
@@ -46,10 +46,10 @@ if Server then
         kTechId.Axe, kTechId.Welder, kTechId.Pistol, kTechId.Rifle, kTechId.Shotgun, kTechId.Flamethrower, kTechId.GrenadeLauncher, kTechId.HeavyMachineGun,
         kTechId.Claw, kTechId.Minigun, kTechId.Railgun,
         kTechId.Bite, kTechId.Parasite, kTechId.Xenocide,
-        kTechId.Spit,
+        kTechId.Spit, kTechId.Spray, kTechId.BileBomb,
         kTechId.LerkBite, kTechId.Spikes,
         kTechId.Swipe, kTechId.Stab,
-        kTechId.Gore,
+        kTechId.Gore, kTechId.Shockwave,
     }
 
 

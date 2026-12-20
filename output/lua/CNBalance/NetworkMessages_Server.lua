@@ -22,6 +22,10 @@ Server.HookNetworkMessage("MarineBuildStructure", OnCommandMarineBuildStructure)
 function OnCommandGorgeBuildStructure(client, message)
 
     local player = client:GetControllingPlayer()
+    if not player then
+        return
+    end
+
     local origin, direction, structureTechId, lastClickedPosition, lastClickedPositionNormal = ParseGorgeBuildMessage(message)
 
     local activeAbility = player:GetActiveWeapon()

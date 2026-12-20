@@ -71,6 +71,7 @@ debug.appendtoenum(kTechId, "MarineSentry")
 --Heavy
 debug.appendtoenum(kTechId, "Heavy")
 debug.appendtoenum(kTechId, "HeavyMarine")
+debug.appendtoenum(kTechId, "ReadyRoomHeavy")
 
 --Alien
 debug.appendtoenum(kTechId, "OriginForm")

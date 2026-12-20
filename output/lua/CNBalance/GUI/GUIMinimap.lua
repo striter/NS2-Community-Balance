@@ -1260,6 +1260,8 @@ local kAlienMapConnectionColor = Color(1, 0.792, 0.227, 1)
 local function UpdateConnections(self)
     local mapConnectors = Shared.GetEntitiesWithClassname("MapConnector")
     local numConnectors = 0
+    local modeIsMini = self.comMode == GUIMinimapFrame.kModeMini
+    local allowArrows = not modeIsMini or GUIMinimapConnection.GetCornerArrowsAllowed()
     
     -- Find the closest connector
     local closestConnector = nil
@@ -1303,11 +1305,12 @@ local function UpdateConnections(self)
         minimapConnection:Setup(startPoint, endPoint, self.minimap)
         if isOneWay and connector:GetTeamNumber() == kTeam2Index then
             local length = minimapConnection.length or 0
+            minimapConnection:SetLineTexture(minimapConnection.lineTexture)
             minimapConnection.line:SetTexturePixelCoordinates(0, 16, length * 2 / 3, 32)
             minimapConnection.line:SetColor(kAlienMapConnectionColor)
-            minimapConnection.line:SetSize(Vector(length, GUIScale(ConditionalValue(self.comMode == GUIMinimapFrame.kModeMini, 6, 10)), 0))
+            minimapConnection.line:SetSize(Vector(length, GUIScale(ConditionalValue(modeIsMini, 6, 10)), 0))
         else
-            minimapConnection:UpdateAnimation(connector:GetTeamNumber(), self.comMode == GUIMinimapFrame.kModeMini)
+            minimapConnection:UpdateAnimation(connector:GetTeamNumber(), modeIsMini, allowArrows)
             if connector:GetTeamNumber() == kTeam2Index then
                 minimapConnection.line:SetColor(kAlienMapConnectionColor)
             end

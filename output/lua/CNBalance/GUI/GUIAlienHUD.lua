@@ -181,6 +181,7 @@ function GUIAlienHUD:Initialize()
 
     self.cachedHudDetail = Client.GetHudDetail()
     self.cachedHudBarsOption = GetAdvancedOption("hudbars_a")
+    self.cachedShieldBarOption = self.cachedHudBarsOption == 1 and GetAdvancedOption("shieldbar_a")
 
     UpdateItemsGUIScale(self)
 
@@ -754,7 +755,7 @@ local function UpdateMucousBall(self, deltaTime)
 
     local displayMuscuousHP = PlayerUI_GetMucousShieldHP()
     self.mucousText:SetText(tostring(displayMuscuousHP))
-    self.mucousText:SetIsVisible(hasShield)
+    self.mucousText:SetIsVisible(hasShield and not self.cachedShieldBarOption)
 end
 
 local gEnergizeColors
@@ -945,6 +946,7 @@ function GUIAlienHUD:Update(deltaTime)
         Energize = PlayerUI_GetEnergizeLevel(),
         CragRange = PlayerUI_WithinCragRange(),
         NerveGas = PlayerUI_InGasGrenadeCloud(),
+        NutrientMist = PlayerUI_GetHasNutrientMist(),
     }
 
     self.statusDisplays:Update(deltaTime, playerStatusIcons, fullMode)

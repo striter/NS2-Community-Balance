@@ -64,7 +64,7 @@ end
 function GUIExoWeaponBars:CreateBar(side)
 
     local thick, height, edge = self.thick, self.height, self.edge
-    local bar = { color = Color(1, 1, 1, 1), appliedColor = Color(0, 0, 0, 0), shown = false, percent = -1, textHot = false }
+    local bar = { color = Color(1, 1, 1, 1), appliedColor = Color(0, 0, 0, 0), shown = false, labelLocked = false, textHot = false }
 
     bar.root = GetGUIManager():CreateGraphicItem()
     bar.root:SetLayer(kGUILayerPlayerHUD)
@@ -147,7 +147,10 @@ function GUIExoWeaponBars:GetIsVisible()
     return self.visible
 end
 
--- Also called by GUIAdvancedHUDBars, which hides its own weapon bar while this returns a holder.
+local function GetIsLocked(weapon)
+    return weapon ~= nil and weapon:isa("Minigun") and weapon.overheated
+end
+
 function GetExoWeaponBarsHolder(player)
 
     if not player or not player:isa("Exo") or not player:GetIsAlive() then
@@ -155,8 +158,18 @@ function GetExoWeaponBarsHolder(player)
     end
 
     local holder = player:GetActiveWeapon()
-    if holder and holder:isa("ExoWeaponHolder") and GetAdvancedOption("exoweaponbars") then
-        return holder
+    if not holder or not holder:isa("ExoWeaponHolder") then
+        return nil
+    end
+
+    if GetAdvancedOption("exoweaponbars") then
+        return holder, true, true
+    end
+
+    local leftLocked = GetIsLocked(GetSlotWeapon(holder.leftWeaponId))
+    local rightLocked = GetIsLocked(GetSlotWeapon(holder.rightWeaponId))
+    if leftLocked or rightLocked then
+        return holder, leftLocked, rightLocked
     end
 
     return nil
@@ -229,12 +242,20 @@ function GUIExoWeaponBars:UpdateBar(bar, weapon)
         scratchVector.y = self.height - fillHeight
         bar.fill:SetPosition(scratchVector)
 
-        local percent = math.floor(fraction * 100 + 0.5)
-        if percent ~= bar.percent then
-            bar.percent = percent
-            bar.text:SetText(string.format("%d%%", percent))
-        end
+    end
 
+    local locked = fraction > 0 and GetIsLocked(weapon)
+    local label
+    if locked then
+        local remaining = fraction / Minigun.kCoolDownRate - (1 / Minigun.kCoolDownRate - Minigun.kOverheatDuration)
+        label = math.ceil(math.max(remaining, 0) * 10)
+    else
+        label = math.floor(fraction * 100 + 0.5)
+    end
+    if label ~= bar.label or locked ~= bar.labelLocked then
+        bar.label = label
+        bar.labelLocked = locked
+        bar.text:SetText(locked and string.format("%.1f s", label / 10) or string.format("%d%%", label))
     end
 
     local applied = bar.appliedColor
@@ -259,10 +280,13 @@ function GUIExoWeaponBars:Update(deltaTime)
 
     PROFILE("GUIExoWeaponBars:Update")
 
-    local holder = self.visible and GetExoWeaponBarsHolder(Client.GetLocalPlayer())
+    local holder, showLeft, showRight
+    if self.visible then
+        holder, showLeft, showRight = GetExoWeaponBarsHolder(Client.GetLocalPlayer())
+    end
     if holder then
-        self:UpdateBar(self.left, GetSlotWeapon(holder.leftWeaponId))
-        self:UpdateBar(self.right, GetSlotWeapon(holder.rightWeaponId))
+        self:UpdateBar(self.left, showLeft and GetSlotWeapon(holder.leftWeaponId) or nil)
+        self:UpdateBar(self.right, showRight and GetSlotWeapon(holder.rightWeaponId) or nil)
     else
         SetShown(self.left, false)
         SetShown(self.right, false)

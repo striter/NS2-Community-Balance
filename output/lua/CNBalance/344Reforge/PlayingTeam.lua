@@ -879,6 +879,27 @@ function PlayingTeam:UpdateTechTree()
 
         -- Send tech tree base line to players that just switched teams or joined the game
         local players = self:GetPlayers()
+
+        local teamNumber = self:GetTeamNumber()
+        local enemyTeamNumber = GetEnemyTeamNumber(teamNumber)
+        local gamerules = GetGamerules()
+        gamerules:GetSpectatorTeam():ForEachPlayer(function(spectator)
+            local wanted = spectator.requestedTechTreeTeam
+            if gamerules:GetIsPlayerFollowingTeamNumber(spectator, teamNumber) then
+                wanted = teamNumber
+            elseif gamerules:GetIsPlayerFollowingTeamNumber(spectator, enemyTeamNumber) then
+                wanted = enemyTeamNumber
+            end
+            if wanted == teamNumber then
+                if spectator.techTreeTeamNumber ~= teamNumber then
+                    spectator.techTreeTeamNumber = teamNumber
+                    spectator.sendTechTreeBase = true
+                end
+                players[#players + 1] = spectator
+            elseif wanted == nil then
+                spectator.techTreeTeamNumber = nil
+            end
+        end)
         
         for _, player in ipairs(players) do
         

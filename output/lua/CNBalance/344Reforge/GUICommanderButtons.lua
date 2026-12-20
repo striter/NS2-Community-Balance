@@ -26,6 +26,19 @@ GUICommanderButtons.kButtonStatusData[GUICommanderButtons.kButtonStatusRed.Id] =
 GUICommanderButtons.kButtonStatusData[GUICommanderButtons.kButtonStatusOff.Id] = GUICommanderButtons.kButtonStatusOff
 GUICommanderButtons.kButtonStatusData[GUICommanderButtons.kButtonStatusPassive.Id] = GUICommanderButtons.kButtonStatusPassive
 
+GUICommanderButtons.kShowHotkeyLabels = GetAdvancedOption("commhotkeylabels")
+
+local kHotkeyLabelBindings =
+{
+    [1] = { "Grid1", "Q" }, [2] = { "Grid2", "W" }, [3] = { "Grid3", "E" },
+    [5] = { "Grid4", "A" }, [6] = { "Grid5", "S" }, [7] = { "Grid6", "D" }, [8] = { "Grid7", "F" },
+    [9] = { "Grid8", "Z" }, [10] = { "Grid9", "X" }, [11] = { "Grid10", "C" }, [12] = { "Grid11", "V" },
+}
+local kHotkeyLabelScale = 0.75
+local kHotkeyLabelInset = 12
+local kHotkeyLabelColor = Color(0.96, 0.96, 0.96, 1)
+local kHotkeyLabelBindingReadInterval = 1
+
 local kButtonBackgroundTextures =
 {
     [kMarineTeamType] = "ui/marine_buildmenu_buttonbg.dds",
@@ -328,6 +341,79 @@ local function UpdateTabs(self)
     
 end
 
+local function GetHotkeyLabelText(binding)
+
+    if string.match(binding, "^%a$") then
+        return string.upper(binding)
+    elseif binding == "Space" then
+        return "SPC"
+    end
+
+    return nil
+
+end
+
+local hotkeyLabelTexts = {}
+local nextHotkeyBindingRead = 0
+
+local function UpdateHotkeyLabelTexts()
+
+    local now = Shared.GetTime()
+    if now < nextHotkeyBindingRead then
+        return
+    end
+    nextHotkeyBindingRead = now + kHotkeyLabelBindingReadInterval
+
+    for index, binding in pairs(kHotkeyLabelBindings) do
+        hotkeyLabelTexts[index] = GetHotkeyLabelText(Client.GetOptionString("input/" .. binding[1], binding[2]))
+    end
+
+end
+
+local function CreateHotkeyLabel(buttonItem)
+
+    local inset = kHotkeyLabelInset * GUIScale(kCommanderGUIsGlobalScale)
+
+    local label = GUIManager:CreateTextItem()
+    label:SetFontName(Fonts.kAgencyFB_Small)
+    label:SetScale(GUIScale(Vector(1, 1, 1)) * (kCommanderGUIsGlobalScale * kHotkeyLabelScale))
+    GUIMakeFontScale(label)
+    label:SetAnchor(GUIItem.Right, GUIItem.Bottom)
+    label:SetTextAlignmentX(GUIItem.Align_Max)
+    label:SetTextAlignmentY(GUIItem.Align_Max)
+    label:SetPosition(Vector(-inset, -inset, 0))
+    label:SetColor(kHotkeyLabelColor)
+    label:SetDropShadowEnabled(true)
+    label:SetIsVisible(false)
+    buttonItem:AddChild(label)
+
+    return label
+
+end
+
+local function UpdateHotkeyLabels(self)
+
+    if not self.hotkeyLabels then
+        return
+    end
+
+    local show = GUICommanderButtons.kShowHotkeyLabels
+    if show then
+        UpdateHotkeyLabelTexts()
+    end
+
+    for index, label in pairs(self.hotkeyLabels) do
+
+        local text = show and hotkeyLabelTexts[index] or nil
+        if text then
+            label:SetText(text)
+        end
+        label:SetIsVisible(text ~= nil)
+
+    end
+
+end
+
 function GUICommanderButtons:SharedInitializeButtons(settingsTable)
 
     self.numberOfTabs = settingsTable.NumberOfTabs
@@ -406,6 +492,22 @@ function GUICommanderButtons:SharedInitializeButtons(settingsTable)
         buttonItem:AddChild(cooldown:GetBackground())
         self.cooldowns[self.numberOfTabs + i] = cooldown
         
+    end
+
+    self.hotkeyLabels = {}
+    for index in pairs(kHotkeyLabelBindings) do
+
+        local buttonItem
+        if index <= self.numberOfTabs then
+            buttonItem = self.tabs[index] and self.tabs[index].TopItem
+        else
+            buttonItem = self.bottomButtons[index - self.numberOfTabs]
+        end
+
+        if buttonItem then
+            self.hotkeyLabels[index] = CreateHotkeyLabel(buttonItem)
+        end
+
     end
     
 end
@@ -509,6 +611,7 @@ function GUICommanderButtons:Uninitialize()
         self.tabs = { }
         self.bottomButtons = { }
         self.buttons = { }
+        self.hotkeyLabels = { }
     end
     
 end
@@ -586,6 +689,8 @@ function GUICommanderButtons:Update(deltaTime)
     end
     
     self:UpdateButtonHotkeys()
+    
+    UpdateHotkeyLabels(self)
     
     UpdateHighlight(self)
     

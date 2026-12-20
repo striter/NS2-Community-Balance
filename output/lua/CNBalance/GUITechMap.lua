@@ -29,6 +29,10 @@ local kLineColors =
     [kMarineTeamType] = Color(0, 0.8, 1, 0.5),
     [kAlienTeamType] = Color(1, 0.4, 0, 0.5),
 }
+local kLegends =
+{
+    [kMarineTeamType] = kMarineTechMapLegend
+}
 
 local kGrey = Color(0.18, 0.18, 0.18, 1)
 local kAllowedColor = Color(0.6, 0.6, 0.6, 1)
@@ -52,6 +56,31 @@ local kBackgroundSize
 local kIconTextur = "ui/buildmenu.dds"
 
 local kProgressMeterSize
+
+local kSpectatorTeamTypes = { [kTeam1Index] = kMarineTeamType, [kTeam2Index] = kAlienTeamType }
+local spectatorTeam = kTeam1Index
+
+local function GetIsNeutralSpectator()
+    local player = Client.GetLocalPlayer()
+    return player ~= nil and player:GetTeamNumber() == kSpectatorIndex and kNSLPluginBuild == nil
+end
+
+local function GetMapTeamType()
+
+    if GetIsNeutralSpectator() then
+        local player = Client.GetLocalPlayer()
+        local followed = player.GetFollowingPlayerId and Shared.GetEntity(player:GetFollowingPlayerId())
+        local followedTeam = followed and HasMixin(followed, "Team") and followed:GetTeamNumber()
+        return kSpectatorTeamTypes[followedTeam] or kSpectatorTeamTypes[spectatorTeam]
+    end
+
+    return PlayerUI_GetTeamType()
+
+end
+
+local function RequestSpectatorTechTree()
+    Client.SendNetworkMessage("SpectatorTechTree", { teamNumber = spectatorTeam }, true)
+end
 
 class 'GUITechMap' (GUIScript)
 
@@ -126,6 +155,69 @@ local function CreateLine(self, startPoint, endPoint, teamType)
 
 end
 
+local function CreateLegend(self, teamType)
+
+    local legend = kLegends[teamType]
+    if not legend then
+        return
+    end
+
+    local swatchSize = Vector(kIconSize.x * 0.5, GUIScale(4), 0)
+    local textGap = kIconSize.x * 0.15
+    local entryGap = kIconSize.x * 0.4
+    local rowHeight = kIconSize.y * 0.5
+
+    local row = GetGUIManager():CreateGraphicItem()
+    row:SetColor(Color(0, 0, 0, 0))
+    row:SetAnchor(GUIItem.Middle, GUIItem.Bottom)
+    row:SetLayer(1)
+    self.background:AddChild(row)
+
+    local labels = {}
+    local textWidths = {}
+    local totalTextWidth = 0
+    for i = 1, #legend do
+
+        local text = Locale.ResolveString(legend[i].text)
+        local label = GetGUIManager():CreateTextItem()
+        GUIMakeFontScale(label, "kAgencyFB", GUIScale(22))
+        label:SetText(text)
+        label:SetAnchor(GUIItem.Left, GUIItem.Center)
+        label:SetTextAlignmentY(GUIItem.Align_Center)
+        row:AddChild(label)
+
+        labels[i] = label
+        textWidths[i] = label:GetTextWidth(text) * label:GetScale().x
+        totalTextWidth = totalTextWidth + textWidths[i]
+
+    end
+
+    local fixedWidth = #legend * (swatchSize.x + textGap) + (#legend - 1) * entryGap
+    local fit = math.min(1, (kBackgroundSize.x * 0.95 - fixedWidth) / totalTextWidth)
+
+    local x = 0
+    for i = 1, #legend do
+
+        local swatch = GetGUIManager():CreateGraphicItem()
+        swatch:SetSize(swatchSize)
+        swatch:SetAnchor(GUIItem.Left, GUIItem.Center)
+        swatch:SetPosition(Vector(x, -swatchSize.y * 0.5, 0))
+        swatch:SetColor(legend[i].color or kLineColors[teamType])
+        row:AddChild(swatch)
+        x = x + swatchSize.x + textGap
+
+        labels[i]:SetScale(labels[i]:GetScale() * fit)
+        labels[i]:SetPosition(Vector(x, 0, 0))
+        x = x + textWidths[i] * fit + entryGap
+
+    end
+
+    local width = x - entryGap
+    row:SetSize(Vector(width, rowHeight, 0))
+    row:SetPosition(Vector(-width * 0.5, -rowHeight * 1.5, 0))
+
+end
+
 local function CreateProgressMeter(icon)
 
     local progressMeterBackGround = GetGUIManager():CreateGraphicItem()
@@ -154,7 +246,7 @@ function GUITechMap:Initialize()
     UpdateItemsGUIScale(self)
 
     self.showtechMap = false
-    self.techMapButton = false
+    self.techMapButton = self.techMapButton == true
 
     self.techIcons = {}
     self.lines = {}
@@ -167,7 +259,11 @@ function GUITechMap:Initialize()
     self.background:SetColor(Color(0.0,0.0,0.0,0.4))
     self.background:SetLayer(kGUILayerScoreboard)
     
-    self.teamType = PlayerUI_GetTeamType()
+    self.teamType = GetMapTeamType()
+
+    if GetIsNeutralSpectator() then
+        RequestSpectatorTechTree()
+    end
     
     local techMap = kTechMaps[self.teamType]
     local offset = kStartOffset[self.teamType]
@@ -193,6 +289,8 @@ function GUITechMap:Initialize()
     
     end
     
+    CreateLegend(self, self.teamType)
+
     self:SetIsVisible(not HelpScreen_GetHelpScreen():GetIsBeingDisplayed())
 
 end
@@ -221,7 +319,25 @@ function GUITechMap:SendKeyEvent(key, down)
     if GetIsBinding(key, "ShowTechMap") then
     
         self.techMapButton = down
+
+        if down and GetIsNeutralSpectator() then
+            RequestSpectatorTechTree()
+        end
         
+    elseif self.techMapButton and (key == InputKey.Num1 or key == InputKey.Num2) and GetIsNeutralSpectator() then
+
+        if down then
+
+            local team = key == InputKey.Num1 and kTeam1Index or kTeam2Index
+            if team ~= spectatorTeam then
+                spectatorTeam = team
+                RequestSpectatorTechTree()
+            end
+
+        end
+
+        return true
+
     end
 
 end
@@ -244,7 +360,7 @@ end
 
 function GUITechMap:Update(deltaTime)
     PROFILE("GUITechMap:Update")
-    local teamType = PlayerUI_GetTeamType()
+    local teamType = GetMapTeamType()
     -- reload the tech map. its possible that the script is not destroyed when changing player class in some cases and would use therefor the incorrect tech map
     if teamType ~= self.teamType then
     

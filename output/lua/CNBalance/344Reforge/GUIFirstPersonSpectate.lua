@@ -12,15 +12,22 @@ local kSize
 local kFont = Fonts.kAgencyFB_Small
 local kBackgroundColor = Color(0, 0, 0, 0.5)
 local kTextColor = Color(1, 1, 1, 1)
+-- GUIHudTopBarForLocalTeam is unscaled: 16 px offset + 50 px icons.
+local kTopOffset = 70
+local kHeight = 60
+
+function GUIFirstPersonSpectate.GetBottom()
+    return kTopOffset + GUIScale(kHeight)
+end
 
 function GUIFirstPersonSpectate:Initialize()
 
-    kSize = GUIScale(Vector(240,60,0))
+    kSize = GUIScale(Vector(240,kHeight,0))
 
     self.background = GUIManager:CreateGraphicItem()
     self.background:SetAnchor(GUIItem.Middle, GUIItem.Top)
     self.background:SetSize(kSize)
-    self.background:SetPosition(Vector(-kSize.x/2,0,0))
+    self.background:SetPosition(Vector(-kSize.x/2,kTopOffset,0))
     self.background:SetColor(kBackgroundColor)
     
     self.followingText = GUIManager:CreateTextItem()

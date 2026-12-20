@@ -11,6 +11,9 @@
 Script.Load("lua/GUIUtility.lua")
 
 kMarineTechMapYStart = 2
+local kSpecialMarineTechColor = Color(0.7, 0.3, 1, 0.5)
+local kFreeMarineTechColor = Color(1, 1, 1, 0.5)
+local kUpgradeMarineTechColor = Color(0.2, 1, 0.2, 0.5)
 kMarineTechMap =
 {
 
@@ -91,4 +94,12 @@ kMarineLines =
     GetLinePositionForTechMap(kMarineTechMap, kTechId.RoboticsFactory, kTechId.SentryBattery),
     GetLinePositionForTechMap(kMarineTechMap, kTechId.SentryBattery, kTechId.Sentry),
     
+}
+
+kMarineTechMapLegend =
+{
+    { text = "TECHMAP_LEGEND_RESEARCH" },
+    { text = "TECHMAP_LEGEND_FREE", color = kFreeMarineTechColor },
+    { text = "TECHMAP_LEGEND_UPGRADE", color = kUpgradeMarineTechColor },
+    { text = "TECHMAP_LEGEND_SECONDARY", color = kSpecialMarineTechColor },
 }

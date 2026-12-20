@@ -532,6 +532,7 @@ function Player:CopyPlayerDataFrom(player)
     self.lastUpgradeList = player.lastUpgradeList or {}
     
     self.sendTechTreeBase = player.sendTechTreeBase
+    self.requestedTechTreeTeam = player.requestedTechTreeTeam
     
 end
 

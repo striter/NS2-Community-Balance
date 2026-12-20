@@ -1860,6 +1860,17 @@ function PlayerUI_GetPlayerOnInfestation()
 
 end
 
+function PlayerUI_GetHasNutrientMist()
+
+    local player = Client.GetLocalPlayer()
+    if player and HasMixin(player, "Catalyst") then
+        return player:GetIsCatalystEffective()
+    end
+
+    return false
+
+end
+
 --For drawing health circles
 function GameUI_GetHealthStatus(entityId)
 
@@ -2451,6 +2462,7 @@ function Player:AddAlert(techId, worldX, worldZ, entityId, entityTechId)
     table.insert(self.alertBlips, worldX)
     table.insert(self.alertBlips, worldZ)
     table.insert(self.alertBlips, alertType - 1)
+    table.insert(self.alertBlips, Shared.GetTime())
 
     -- Create alert message => {text, icon x offset, icon y offset, -1, entity id}
     local alertText = GetDisplayNameForAlert(techId, "")
@@ -2471,12 +2483,21 @@ function Player:AddAlert(techId, worldX, worldZ, entityId, entityTechId)
 
 end
 
+local kAlertBlipMaxAge = 5
+
 function Player:GetAlertBlips()
 
     local alertBlips = { }
     if self.alertBlips then
 
-        table.copy(self.alertBlips, alertBlips)
+        local minTime = Shared.GetTime() - kAlertBlipMaxAge
+        for i = 1, #self.alertBlips - 3, 4 do
+            if self.alertBlips[i + 3] >= minTime then
+                table.insert(alertBlips, self.alertBlips[i])
+                table.insert(alertBlips, self.alertBlips[i + 1])
+                table.insert(alertBlips, self.alertBlips[i + 2])
+            end
+        end
         table.clear(self.alertBlips)
 
     end
@@ -2936,11 +2957,14 @@ function Player:GetCountDownCamerStartCoords()
 
 end
 
+local kRoundStartCues = { round_start = true, eclipse_round_start = true }
+
 function Player:OnCountDown()
 
     if not Shared.GetCheatsEnabled() then
 
-        Client.PlayMusic("sound/NS2.fev/round_start")
+        local cue = gRoundStartMusic and string.match(gRoundStartMusic, "([^/]+)$")
+        Client.PlayMusic("sound/NS2.fev/" .. (kRoundStartCues[cue] and cue or "round_start"))
 
     end
 

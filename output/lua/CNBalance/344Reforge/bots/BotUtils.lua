@@ -912,12 +912,23 @@ end
 
 
 
+function GetIsActiveHuman(player, maxAFKTime)
+    return not player:GetIsVirtual() and player:GetIsAlive() and player.GetAFKTime ~= nil and player:GetAFKTime() < maxAFKTime
+end
+
 -------------------------------------------------------------------------------
 --  DEV / DEBUG Tools
 --
 --
 
 if Server then
+
+function GetIsBotDebugCommandAllowed(client)
+    return client == nil    -- console command from server
+        or Shared.GetCheatsEnabled()
+        or Shared.GetDevMode()
+        or client:GetIsLocalClient()    -- the client that started the listen server
+end
 
 Event.Hook("Console_bot_setupdev", function()
 

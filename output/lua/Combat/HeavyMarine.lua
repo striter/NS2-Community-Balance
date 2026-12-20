@@ -5,12 +5,13 @@ class 'HeavyMarine' (Marine)
 
 HeavyMarine.kMapName = "heavymarine"
 
-HeavyMarine.kModelName = PrecacheAsset("models/marine/male/male.model")
+HeavyMarine.kModelName = PrecacheAsset("models/marine/heavy/heavymarine.model")
+HeavyMarine.kAnimationGraph = PrecacheAsset("models/marine/heavy/heavymarine.animation_graph")
 
 HeavyMarine.kHealth = 240
 HeavyMarine.kBaseArmor = 150
 
-HeavyMarine.kSpeed = 0.8
+HeavyMarine.kWalkMaxSpeed = 2
 HeavyMarine.kScale = 1.2
 HeavyMarine.kHealth = kHeavyMarineHealth
 HeavyMarine.kBaseArmor = kHeavyMarineArmor
@@ -37,7 +38,19 @@ end
 
 
 function HeavyMarine:GetMaxSpeed(possible)
-    return Marine.GetMaxSpeed(self,possible)*HeavyMarine.kSpeed
+    local maxSpeed = HeavyMarine.kWalkMaxSpeed
+    if possible then
+        return maxSpeed * Marine.kRunMaxSpeed / Marine.kWalkMaxSpeed
+    end
+    if self:GetIsSprinting() then
+        maxSpeed = maxSpeed * Marine.kRunMaxSpeed / Marine.kWalkMaxSpeed
+    end
+    local activeWeapon = self:GetActiveWeapon()
+    local useModifier = 1
+    if activeWeapon and self.isUsing and activeWeapon:GetMapName() == Builder.kMapName then
+        useModifier = 0.5
+    end
+    return maxSpeed * self:GetSlowSpeedModifier() * useModifier
 end
 
 function HeavyMarine:GetMaxViewOffsetHeight()
@@ -48,8 +61,32 @@ function HeavyMarine:GetCanJump()
     return false
 end
 
+function HeavyMarine:OnUpdateAnimationInput(modelMixin)
+    Marine.OnUpdateAnimationInput(self, modelMixin)
+    if self:GetIsSprinting() then
+        modelMixin:SetAnimationInput("move", "run")
+    end
+    if not self:GetIsOnGround() and not self:GetIsOnLadder() then
+        modelMixin:SetAnimationInput("move", "jump")
+    end
+end
+
 function HeavyMarine:GetVariant()
     return 1
+end
+
+function HeavyMarine:GetVariantModel()
+    return HeavyMarine.kModelName
+end
+
+function HeavyMarine:GetAnimationGraph()
+    return HeavyMarine.kAnimationGraph
+end
+
+local baseOnInitialized = Marine.OnInitialized
+function HeavyMarine:OnInitialized()
+    baseOnInitialized(self)
+    self:SetModel(HeavyMarine.kModelName, HeavyMarine.kAnimationGraph)
 end
 
 function HeavyMarine:OnAdjustModelCoords(coords)

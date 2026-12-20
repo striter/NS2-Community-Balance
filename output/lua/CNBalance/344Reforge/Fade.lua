@@ -527,6 +527,10 @@ function Fade:OverrideInput(input)
         
     end
     
+    if Client then
+        self:ApplyCrouchMode(input)
+    end
+    
     return input
     
 end

@@ -79,6 +79,29 @@ if Client.GetOptionString("locale", "enUS") == "zhTW" then
     Client.SetOptionString("locale", "enUS")
 end
 
+local function DoResetAllOptionsPopup()
+    CreateGUIObject("popup", GUIMenuPopupSimpleMessage, nil,
+    {
+        title = Locale.ResolveString("OPTIONS_RESET_ALL"),
+        message = Locale.ResolveString("OPTIONS_RESET_ALL_POPUP_MESSAGE"),
+        buttonConfig =
+        {
+            {
+                name = "confirmResetAll",
+                params =
+                {
+                    label = Locale.ResolveString("ADVANCED_OPTION_RESET_POPUP_BUTTON_RESET"),
+                },
+                callback = function(popup)
+                    popup:Close()
+                    Shared.ConsoleCommand("resetoptions mods")
+                end,
+            },
+            GUIPopupDialog.CancelButton,
+        },
+    })
+end
+
 
             --------------------------------
             -- OPTIONS MENU - GENERAL TAB --
@@ -135,7 +158,6 @@ MenuData.Config.OptionsMenu.General = MenuData.CreateExtendedOptionsLayout
         },
 
 
-        --[[
         -- SHOW HEALTH BARS
         {
             name = "showHealthBars",
@@ -152,26 +174,6 @@ MenuData.Config.OptionsMenu.General = MenuData.CreateExtendedOptionsLayout
             properties =
             {
                 {"Label", Locale.ResolveString("ENEMY_HEALTH_BARS")},
-            },
-        },
-        --]]
-        
-        -- PHYSICS MULTITHREADING
-        {
-            name = "physicsMultiThreading",
-            class = OP_TT_Checkbox,
-            params =
-            {
-                useResetButton = true,
-                optionPath = "physicsMultithreading",
-                optionType = "bool",
-                default = false,
-                tooltip = Locale.ResolveString("OPTION_PHYSICS_MULTITHREADING_TOOLTIP"),
-            },
-            
-            properties =
-            {
-                {"Label", Locale.ResolveString("OPTION_PHYSICS_MULTITHREADING")},
             },
         },
         
@@ -651,7 +653,24 @@ MenuData.Config.OptionsMenu.General = MenuData.CreateExtendedOptionsLayout
                 end)
 
             end,
-        }
+        },
+
+        {
+            name = "resetAllOptionsButton",
+            class = GUIMenuButton,
+
+            properties =
+            {
+                {"Label", Locale.ResolveString("OPTIONS_RESET_ALL")}
+            },
+
+            postInit = function(createdObj)
+
+                GetOptionsMenu():RegisterOptionWidget(createdObj)
+                createdObj:HookEvent(createdObj, "OnPressed", DoResetAllOptionsPopup)
+
+            end,
+        },
     },
 }
 
@@ -3507,6 +3526,11 @@ end
             -- OPTIONS MENU - SOUND TAB --
             ------------------------------
 
+local function SyncHitSoundsFromWidgets()
+    local optionsMenu = GetOptionsMenu()
+    HitSounds_SyncOptions(optionsMenu:GetOptionWidget("hitSoundVolume"):GetValue(), optionsMenu:GetOptionWidget("hitSoundPitch"):GetValue())
+end
+
 MenuData.Config.OptionsMenu.Sound = MenuData.CreateDefaultOptionsLayout
 {
     checksChildren =
@@ -3592,6 +3616,34 @@ MenuData.Config.OptionsMenu.Sound = MenuData.CreateDefaultOptionsLayout
                             self:SetChoices(MenuData.GetOutputSoundDeviceChoices())
                         end)
                 end,
+            },
+        },
+        
+        {
+            name = "speakerMode",
+            class = OP_Choice,
+            params =
+            {
+                useResetButton = true,
+                optionPath = "sound/speaker-mode",
+                optionType = "string",
+                default = "auto",
+                fullRestart = true,
+                tooltip = Locale.ResolveString("SOUND_SPEAKER_MODE_TTIP"),
+            },
+
+            properties =
+            {
+                {"Label", Locale.ResolveString("SOUND_SPEAKER_MODE")..": "},
+                {"Choices",
+                    {
+                        { value = "auto",   displayString = Locale.ResolveString("SOUND_SPEAKER_MODE_AUTO") },
+                        { value = "stereo", displayString = Locale.ResolveString("SOUND_SPEAKER_MODE_STEREO") },
+                        { value = "quad",   displayString = Locale.ResolveString("SOUND_SPEAKER_MODE_QUAD") },
+                        { value = "5.1",    displayString = Locale.ResolveString("SOUND_SPEAKER_MODE_51") },
+                        { value = "7.1",    displayString = Locale.ResolveString("SOUND_SPEAKER_MODE_71") },
+                    },
+                },
             },
         },
         
@@ -3819,11 +3871,7 @@ MenuData.Config.OptionsMenu.Sound = MenuData.CreateDefaultOptionsLayout
                 maxValue = 1,
                 decimalPlaces = 2,
 
-                immediateUpdate = function()
-
-                    HitSounds_SyncOptions()
-
-                end,
+                immediateUpdate = SyncHitSoundsFromWidgets,
             },
             
             properties =
@@ -3851,6 +3899,35 @@ MenuData.Config.OptionsMenu.Sound = MenuData.CreateDefaultOptionsLayout
             },
         },
 
+        {
+            name = "micTest",
+            class = GetMultiWrappedClass(GUIMenuCheckboxWidgetLabeled, {"Tooltip"}),
+            params =
+            {
+                tooltip = Locale.ResolveString("MICROPHONE_TEST_TOOLTIP"),
+            },
+
+            properties =
+            {
+                {"Label", Locale.ResolveString("MICROPHONE_TEST")},
+            },
+
+            postInit =
+            {
+                function(self)
+                    self:HookEvent(self, "OnValueChanged", function(_, value)
+                        Shared.ConsoleCommand(value and "s_mictest 1" or "s_mictest 0")
+                    end)
+                    self:TrackRenderStatus(self.checkbox.backGraphic)
+                    self:HookEvent(self, "OnRenderingStopped", function()
+                        if self:GetValue() then
+                            self:SetValue(false)
+                        end
+                    end)
+                end,
+            },
+        },
+
         -- HIT-SOUND PITCH
         {
             name = "hitSoundPitch",
@@ -3868,11 +3945,7 @@ MenuData.Config.OptionsMenu.Sound = MenuData.CreateDefaultOptionsLayout
 
                 tooltip = Locale.ResolveString("HIT_SOUND_PITCH_TOOLTIP"),
 
-                immediateUpdate = function()
-
-                    HitSounds_SyncOptions()
-
-                end,
+                immediateUpdate = SyncHitSoundsFromWidgets,
             },
 
             properties =

@@ -1260,6 +1260,10 @@ function BotMotion:SetDesiredViewTarget(target, snap)
 
 end
 
+function BotMotion:GetDesiredViewTarget()
+    return self.desiredViewTarget
+end
+
 ------------------------------------------
 --  Utils to handle the path
 --  Can be used to make the bot retreat easily or follow a precomputed path
