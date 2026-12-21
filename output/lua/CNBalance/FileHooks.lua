@@ -58,7 +58,6 @@ ModLoader.SetupFileHook("lua/MarineStructureEffects.lua", "lua/CNBalance/Effects
 ModLoader.SetupFileHook("lua/MarineWeaponEffects.lua", "lua/CNBalance/Effects/MarineWeaponEffects.lua", "post")
 ModLoader.SetupFileHook("lua/AlienWeaponEffects.lua", "lua/CNBalance/Effects/AlienWeaponEffects.lua", "post" )
 ModLoader.SetupFileHook("lua/AlienStructureEffects.lua", "lua/CNBalance/Effects/AlienStructureEffects.lua", "post")
-ModLoader.SetupFileHook("lua/SoundEffect.lua", "lua/CNBalance/SoundEffect.lua", "post" )
 
 ModLoader.SetupFileHook("lua/Weapons/DotMarker.lua", "lua/CNBalance/Weapons/DotMarker.lua", "replace")
 --Mixin

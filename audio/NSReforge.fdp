@@ -27,6 +27,16 @@
 <notes></notes>
 <open>0</open>
 </eventcategory>
+<eventcategory>
+<name>sfx</name>
+<guid>{260e2ab2-23eb-4d06-a3b5-2be77f487899}</guid>
+<volume_db>0</volume_db>
+<pitch>0</pitch>
+<maxplaybacks>0</maxplaybacks>
+<maxplaybacks_behavior>Steal_oldest</maxplaybacks_behavior>
+<notes></notes>
+<open>0</open>
+</eventcategory>
 <sounddeffolder>
 <name>master</name>
 <guid>{c4aaf5c2-1cb5-4736-83ad-5786af8b074f}</guid>
@@ -2668,7 +2678,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -2985,7 +2995,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -3288,7 +3298,7 @@
 <istemplate>No</istemplate>
 <usetemplate>reload</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -3690,7 +3700,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -4153,7 +4163,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -4393,7 +4403,7 @@
 <istemplate>No</istemplate>
 <usetemplate>reload</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -4660,7 +4670,7 @@
 <istemplate>No</istemplate>
 <usetemplate>reload</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -5182,7 +5192,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -5499,7 +5509,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -5766,7 +5776,7 @@
 <istemplate>No</istemplate>
 <usetemplate>reload</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -6070,7 +6080,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -6310,7 +6320,7 @@
 <istemplate>No</istemplate>
 <usetemplate>reload</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -6558,7 +6568,7 @@
 <istemplate>No</istemplate>
 <usetemplate>reload</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -6798,7 +6808,7 @@
 <istemplate>No</istemplate>
 <usetemplate>reload</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -7055,7 +7065,7 @@
 <istemplate>No</istemplate>
 <usetemplate>reload</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -7295,7 +7305,7 @@
 <istemplate>No</istemplate>
 <usetemplate>reload</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -7536,7 +7546,7 @@
 <istemplate>No</istemplate>
 <usetemplate>reload</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -7696,7 +7706,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -7893,7 +7903,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -8090,7 +8100,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -8287,7 +8297,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -8484,7 +8494,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -8681,7 +8691,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -8878,7 +8888,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -9076,7 +9086,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -9265,7 +9275,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -9462,7 +9472,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -9673,7 +9683,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -9862,7 +9872,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -10051,7 +10061,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -10249,7 +10259,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -10454,7 +10464,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -10643,7 +10653,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -10840,7 +10850,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -11029,7 +11039,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -11227,7 +11237,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -11416,7 +11426,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -11613,7 +11623,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -11802,7 +11812,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -11991,7 +12001,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -12180,7 +12190,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -12369,7 +12379,7 @@
 <istemplate>No</istemplate>
 <usetemplate></usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -12666,7 +12676,7 @@
 <istemplate>No</istemplate>
 <usetemplate>skulk_step_metal</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -12939,7 +12949,7 @@
 <istemplate>No</istemplate>
 <usetemplate>skulk_step_metal_for_enemy</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -13185,7 +13195,7 @@
 <istemplate>No</istemplate>
 <usetemplate>skulk_step_organic</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -13458,7 +13468,7 @@
 <istemplate>No</istemplate>
 <usetemplate>skulk_step_organic_for_enemy</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -13704,7 +13714,7 @@
 <istemplate>No</istemplate>
 <usetemplate>skulk_step_rock</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -13977,7 +13987,7 @@
 <istemplate>No</istemplate>
 <usetemplate>skulk_step_rock_for_enemy</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -14223,7 +14233,7 @@
 <istemplate>No</istemplate>
 <usetemplate>skulk_step_thin_metal</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>
@@ -14496,7 +14506,7 @@
 <istemplate>No</istemplate>
 <usetemplate>skulk_step_thin_metal_for_enemy</usetemplate>
 <notes></notes>
-<category>master</category>
+<category>sfx</category>
 <position_randomization_min>0</position_randomization_min>
 <position_randomization>0</position_randomization>
 <speaker_l>1</speaker_l>

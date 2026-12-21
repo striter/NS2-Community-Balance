@@ -1,6 +1,8 @@
 Shared.LinkClassToMap("ReadyRoomPlayer", ReadyRoomPlayer.kMapName, {cheerIndex = "integer (0 to 3)", cheerYaw = "float"})
 
 local kCheerMoveBuffer = 0.5
+local kHeavyTransformChance = 0.001
+local kCheerInputCooldown = 0.5
 
 local baseOnCreate = ReadyRoomPlayer.OnCreate
 function ReadyRoomPlayer:OnCreate()
@@ -110,15 +112,19 @@ function ReadyRoomPlayer:HandleButtons(input)
 
     if not self.cheerPressed and bit.band(input.commands, Move.ToggleFlashlight) ~= 0 then
         self.cheerPressed = true
-        if not self:isa("ReadyRoomHeavy") and math.random() < 0.1 then
-            self:Replace(ReadyRoomHeavy.kMapName, self:GetTeamNumber())
-            return
+        if Shared.GetTime() >= (self.cheerInputTime or 0) + kCheerInputCooldown then
+            self.cheerInputTime = Shared.GetTime()
+            local index = math.random(1, 3)
+            if index == (self.cheerLast or 0) then
+                index = index % 3 + 1
+            end
+            if not self:isa("ReadyRoomHeavy") and math.random() < kHeavyTransformChance then
+                local heavy = self:Replace(ReadyRoomHeavy.kMapName, self:GetTeamNumber())
+                heavy:PlayCheer(index)
+                return
+            end
+            self:PlayCheer(index)
         end
-        local index = math.random(1, 3)
-        if index == (self.cheerLast or 0) then
-            index = index % 3 + 1
-        end
-        self:PlayCheer(index)
     elseif bit.band(input.commands, Move.ToggleFlashlight) == 0 then
         self.cheerPressed = false
     end
