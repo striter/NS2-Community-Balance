@@ -48,8 +48,10 @@ end
 
 function OnCommandHitSound(hitSoundTable)
     PROFILE("NetworkMessages_Client:OnCommandHitSound")
-    local sound = ParseHitSoundMessage(hitSoundTable)
-    HitSounds_PlayHitsound( sound )
+    local sound, weapon = ParseHitSoundMessage(hitSoundTable)
+    if HitSounds_GetIsEnabledForWeapon(weapon) then
+        HitSounds_PlayHitsound( sound )
+    end
 
 end
 

@@ -28,6 +28,9 @@ local kSpread = Math.Radians(2.8)
 
 local kButtRange = 1.1
 
+-- Length of the "fire" loop in rifle_view: 4 frames at 30 fps, played at speed 2.4
+local kFireInterval = 4 / 30 / 2.4
+
 local kNumberOfVariants = 3
 
 local kSingleShotSounds = 
@@ -224,6 +227,20 @@ end
 
 function Rifle:GetPickupOrigin()
     return self:GetCoords():TransformPoint(Vector(0.08637750148773193, 0.0058140382170677185, -0.13895681500434875))
+end
+
+-- Restarting the fire loop shoots at once, so a new press has to wait out the last shot.
+-- Not GetPrimaryMinFireDelay: that also runs while the trigger is held and would drop shots.
+function Rifle:GetIsPrimaryAttackAllowed(player)
+
+    if not ClipWeapon.GetIsPrimaryAttackAllowed(self, player) then
+        return false
+    end
+
+    -- timeAttackFired is not networked, so it lies in the future when the client replays moves.
+    local timeSinceShot = Shared.GetTime() - self.timeAttackFired
+    return self.primaryAttacking or timeSinceShot < 0 or timeSinceShot >= kFireInterval
+
 end
 
 function Rifle:OnPrimaryAttack(player)

@@ -7,4 +7,6 @@ if Server then
     kHitSoundEnabledForWeapon[kTechId.LightMachineGun] = true
     kHitSoundEnabledForWeapon[kTechId.Knife] = true
     kHitSoundEnabledForWeapon[kTechId.Cannon] = true
+    kHitSoundEnabledForWeapon[kTechId.AcidRocket] = true
+    kHitSoundEnabledForWeapon[kTechId.AcidSpray] = true
 end

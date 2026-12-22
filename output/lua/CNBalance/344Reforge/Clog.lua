@@ -29,8 +29,9 @@ Clog.kModelNameKodiak = PrecacheAsset("models/alien/gorge/clog_kodiak.model")
 Clog.kModelNameReaper = PrecacheAsset("models/alien/gorge/clog_reaper.model")
 Clog.kModelNameNocturne = PrecacheAsset("models/alien/gorge/clog_nocturne.model")
 Clog.kModelNameAuric = PrecacheAsset("models/alien/gorge/clog_auric.model")
+Clog.kModelNameWinter = PrecacheAsset("models/alien/gorge/clog_winter.model")
 
-local kClogModelVariants =
+Clog.kVariantModelNames =
 { 
     [kClogVariants.normal] = Clog.kModelName, 
     [kClogVariants.Shadow] = Clog.kModelNameShadow, 
@@ -40,6 +41,7 @@ local kClogModelVariants =
     [kClogVariants.Abyss] = Clog.kModelNameAbyss,
     [kClogVariants.Kodiak] = Clog.kModelNameKodiak,
     [kClogVariants.Auric] = Clog.kModelNameAuric,
+    [kClogVariants.Winter] = Clog.kModelNameWinter,
 }
 
 local networkVars =
@@ -226,6 +228,7 @@ if Server then
         [kClogVariants.Abyss] = "clog_spawn_abyss",
         [kClogVariants.Toxin] = "clog_spawn_toxin",
         [kClogVariants.Auric] = "clog_spawn_auric",
+        [kClogVariants.Winter] = "clog_spawn_winter",
     }
 
     function Clog:OnCreatedByGorge()
@@ -252,7 +255,7 @@ elseif Client then
             self._renderModel:SetCoords(self:GetCoords())
         else
             self._renderModel = Client.CreateRenderModel(RenderScene.Zone_Default)
-            self._renderModel:SetModel(Shared.GetModelIndex(kClogModelVariants[self.variant]))
+            self._renderModel:SetModel(Shared.GetModelIndex(Clog.kVariantModelNames[self.variant]))
             self._renderModel:SetCoords(self:GetCoords())
             self.renderVariant = self.variant
         end

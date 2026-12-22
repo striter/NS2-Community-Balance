@@ -1,3 +1,12 @@
+-- Built on first use: the main menu loads this file without kTechId.
+local areaHitSoundWeapons
+
+local function GetIsAreaHitSoundWeapon( weaponId )
+    areaHitSoundWeapons = areaHitSoundWeapons or set { kTechId.Spray, kTechId.BileBomb, kTechId.Shockwave,
+        kTechId.Cannon, kTechId.AcidRocket, kTechId.AcidSpray }
+    return areaHitSoundWeapons[weaponId]
+end
+
 if Client then
 
     kHitSounds =
@@ -12,6 +21,10 @@ if Client then
 
     for _,hitsound in ipairs( kHitSounds ) do
         Client.PrecacheLocalSound( hitsound )
+    end
+
+    function HitSounds_GetIsEnabledForWeapon( weaponId )
+        return not GetIsAreaHitSoundWeapon(weaponId) or GetAdvancedOption("hitsounds_aoe")
     end
 
     function HitSounds_PlayHitsound( i )
@@ -126,6 +139,7 @@ if Server then
 
     function HitSound_DispatchHits()
         local hitsounds = {}
+        local hitweapons = {}
         local attackers = {}
         local xenocounts = {}
         local xenoattacker = {}
@@ -148,12 +162,17 @@ if Server then
                     end
                 end
 
-                if not hitsounds[attacker] then
+                -- Prefer sending an event only for the best hit. On a tie an area attack gives way:
+                -- the client may mute it, and that must not silence the other weapon.
+                local chosen = hitsounds[attacker]
+                if chosen == nil then
                     table.insert(attackers, attacker)
+                    hitsounds[attacker] = sound
+                    hitweapons[attacker] = hit.weapon
+                elseif sound > chosen or (sound == chosen and GetIsAreaHitSoundWeapon(hitweapons[attacker])) then
+                    hitsounds[attacker] = sound
+                    hitweapons[attacker] = hit.weapon
                 end
-
-                -- Prefer sending an event only for the best hit
-                hitsounds[attacker] = math.max( hitsounds[attacker] or 0, sound )
             end
 
             -- Send the accumulated damage message
@@ -183,7 +202,7 @@ if Server then
             local attacker = attackers[i]
             local sound = hitsounds[attacker]
 
-            local msg = BuildHitSoundMessage(sound)
+            local msg = BuildHitSoundMessage(sound, hitweapons[attacker])
 
             -- damage reports must be reliable when not spectating
             Server.SendNetworkMessage(attacker, "HitSound", msg, true)

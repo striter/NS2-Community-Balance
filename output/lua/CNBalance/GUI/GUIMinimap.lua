@@ -751,6 +751,12 @@ end
 
 local function FreeIcon(self, icon)
     icon:SetIsVisible(false)
+
+    -- the next owner must not inherit this icon's cached state
+    icon.prevBlipOrigin = nil
+    icon.prevBlipColor = nil
+    icon.prevRotation = nil
+
     table.insert(self.freeIcons, icon)
 end
 
@@ -1019,19 +1025,41 @@ function GUIMinimap:InitMinimapIcon(item, blipType, blipTeam)
     item:SetIsVisible(self.visible)
 
     item.resetMinimapItem = false
+    item.prevBlipOrigin = nil
 
     return item
 end
 
 local _blipPos = Vector(0,0,0) -- avoid GC
+local kBlipSmoothTime = 0.05
+local kBlipSnapDistanceSq = 4 * 4
+local kBlipSettledDistanceSq = 0.01 * 0.01
 function GUIMinimap:UpdateBlipPosition(item, origin)
-    if origin ~= item.prevBlipOrigin then
-        item.prevBlipOrigin = origin
-        local xPos, yPos = self:PlotToMap(origin.x, origin.z)
-        _blipPos.x = xPos - item.blipSize.x * 0.5
-        _blipPos.y = yPos - item.blipSize.y * 0.5
-        item:SetPosition(_blipPos)
+    local x, z = origin.x, origin.z
+    local smoothX, smoothZ = item.blipSmoothX, item.blipSmoothZ
+    local now = Shared.GetTime()
+
+    if item.prevBlipOrigin ~= nil and smoothX ~= nil then
+        if smoothX == x and smoothZ == z then
+            return
+        end
+
+        local dx, dz = x - smoothX, z - smoothZ
+        local distSq = dx * dx + dz * dz
+        local fraction = math.max(0, (now - item.blipSmoothTime) / kBlipSmoothTime)
+        if fraction < 1 and distSq > kBlipSettledDistanceSq and distSq < kBlipSnapDistanceSq then
+            x = smoothX + dx * fraction
+            z = smoothZ + dz * fraction
+        end
     end
+
+    item.prevBlipOrigin = origin
+    item.blipSmoothX, item.blipSmoothZ, item.blipSmoothTime = x, z, now
+
+    local xPos, yPos = self:PlotToMap(x, z)
+    _blipPos.x = xPos - item.blipSize.x * 0.5
+    _blipPos.y = yPos - item.blipSize.y * 0.5
+    item:SetPosition(_blipPos)
 end
 
 

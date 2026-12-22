@@ -95,6 +95,7 @@ AdvancedOptions["fogOfWarGrayness"].immediateUpdate = SyncFogOptions
 MoveAdvancedOptionToCategory(kGameCategory, "alien_weaponslots")
 MoveAdvancedOptionToCategory(kGameCategory, "autopickup")
 MoveAdvancedOptionToCategory(kGameCategory, "autopickupbetter")
+MoveAdvancedOptionToCategory(kGameCategory, "hitsounds_aoe")
 MoveAdvancedOptionToCategory(kGameCategory, "drawviewmodel")
 MoveAdvancedOptionToCategory(kGameCategory, "drawviewmodel_m")
 MoveAdvancedOptionToCategory(kGameCategory, "drawviewmodel_exo")

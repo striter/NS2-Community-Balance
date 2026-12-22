@@ -1242,7 +1242,7 @@ kGorgeVariantsData =
 }
 kDefaultGorgeVariant = kGorgeVariants.normal
 
-kClogVariants = enum({ "normal", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Auric" })
+kClogVariants = enum({ "normal", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Auric", "Winter" })
 kClogVariantsData = 
 {
     [kClogVariants.normal] = { displayName = "Normal" },
@@ -1288,10 +1288,16 @@ kClogVariantsData =
         displayName = "Auric", 
         modelFilePart = "_auric", 
     },
+    [kClogVariants.Winter] =
+    {
+        itemId = kWinterGorgeItemId,
+        displayName = "Winter",
+        modelFilePart = "_winter",
+    },
 }
 kDefaultClogVariant = kClogVariants.normal
 
-kBabblerVariants = enum({ "normal", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Auric" })
+kBabblerVariants = enum({ "normal", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Auric", "Winter" })
 kBabblerVariantsData = 
 {
     [kBabblerVariants.normal] = { displayName = "Normal" },
@@ -1344,10 +1350,17 @@ kBabblerVariantsData =
         worldMaterial = "models/alien/babbler/babbler_auric.material",
         worldMaterialIndex = 0,
     },
+    [kBabblerVariants.Winter] =
+    {
+        itemId = kWinterGorgeItemId,
+        displayName = "Winter",
+        worldMaterial = "models/alien/babbler/babbler_winter.material",
+        worldMaterialIndex = 0,
+    },
 }
 kDefaultBabblerVariant = kBabblerVariants.normal
 
-kBabblerEggVariants = enum({ "normal", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Auric" })
+kBabblerEggVariants = enum({ "normal", "Kodiak", "Abyss", "Shadow", "Reaper", "Nocturne", "Toxin", "Auric", "Winter" })
 kBabblerEggVariantsData = 
 {
     [kBabblerEggVariants.normal] = { displayName = "Normal" },
@@ -1398,6 +1411,13 @@ kBabblerEggVariantsData =
         displayName = "Auric",
         modelFilePart = "_shadow",
         worldMaterial = "models/alien/babbler/babbler_egg_auric.material",
+        worldMaterialIndex = 0,
+    },
+    [kBabblerEggVariants.Winter] =
+    {
+        itemId = kWinterGorgeItemId,
+        displayName = "Winter",
+        worldMaterial = "models/alien/babbler/babbler_egg_winter.material",
         worldMaterialIndex = 0,
     },
 }

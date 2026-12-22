@@ -207,6 +207,7 @@ function GUICommanderTooltip:Initialize()
     self.tooltipHeight = GUIScale(40)
     
     self.tooltipY = -GUIScale(60)
+    self.titleDrop = 0
     
     self.registeredScripts = {}
     
@@ -575,7 +576,40 @@ function GUICommanderTooltip:Uninitialize()
     
 end
 
+local function GetLeftEdge(self, icon, label, labelText)
+    return self.tooltipWidth + icon:GetPosition().x - label:GetTextWidth(labelText) * label:GetScale().x
+end
+
+-- The title shares its row with the hotkey and the cost, supply and biomass icons. A title that
+-- does not fit beside them moves to its own row below the icons.
+function GUICommanderTooltip:LayoutTitle(text, hotkey, costNumber, supplyRequired, biomass)
+
+    local rowEnd = math.huge
+    if biomass > 0 then
+        rowEnd = GetLeftEdge(self, self.biomassIcon, self.biomassText, "+ " .. ToString(biomass))
+    elseif supplyRequired > 0 then
+        rowEnd = GetLeftEdge(self, self.supplyIcon, self.supplyText, ToString(supplyRequired))
+    elseif costNumber > 0 then
+        rowEnd = GetLeftEdge(self, self.resourceIcon, self.cost, ToString(costNumber))
+    end
+
+    local titleEnd = GUICommanderTooltip.kTextXOffset + self.text:GetTextWidth(text) * self.text:GetScale().x + GUIScale(16)
+    if string.len(hotkey) > 0 then
+        titleEnd = titleEnd + self.hotkey:GetTextWidth("( " .. hotkey .. " )") * self.hotkey:GetScale().x
+    end
+
+    local drop = titleEnd > rowEnd and GUICommanderTooltip.kResourceIconSize or 0
+    if drop ~= self.titleDrop then
+        self.titleDrop = drop
+        self.text:SetPosition(Vector(GUICommanderTooltip.kTextXOffset, GUICommanderTooltip.kTextYOffset + drop, 0))
+        self.statTechId = nil
+    end
+
+end
+
 function GUICommanderTooltip:UpdateData(text, hotkey, costNumber, requires, enables, info, typeNumber, supplyRequired, biomass, techId)
+
+    self:LayoutTitle(text, hotkey, typeNumber ~= 0 and costNumber or 0, supplyRequired, biomass)
 
     local liveHealth = techId == kTechId.BoneWall and GetBoneWallHealth() or nil
     if techId ~= self.statTechId or liveHealth ~= self.statLiveHealth then
@@ -584,7 +618,7 @@ function GUICommanderTooltip:UpdateData(text, hotkey, costNumber, requires, enab
         self:LayoutStatRow(techId, text, liveHealth)
     end
 
-    local totalTextHeight = self:CalculateTotalTextHeight(text, requires, enables, info) + self.statRowHeight
+    local totalTextHeight = self:CalculateTotalTextHeight(text, requires, enables, info) + self.statRowHeight + self.titleDrop
     self:UpdateSizeAndPosition(totalTextHeight)
     
     self.text:SetText(text)

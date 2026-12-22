@@ -470,18 +470,20 @@ Shared.RegisterNetworkMessage( "MarkEnemy", kMarkEnemyMessage )
 local kHitSoundMessage =
 {
     hitsound = "integer (1 to 3)",
+    weaponId = "enum kTechId",
 }
 
-function BuildHitSoundMessage( hitsound )
+function BuildHitSoundMessage( hitsound, weapon )
 
     local t = {}
     t.hitsound = hitsound
+    t.weaponId = weapon or kTechId.None
     return t
 
 end
 
 function ParseHitSoundMessage(message)
-    return message.hitsound
+    return message.hitsound, message.weaponId
 end
 
 Shared.RegisterNetworkMessage( "HitSound", kHitSoundMessage )

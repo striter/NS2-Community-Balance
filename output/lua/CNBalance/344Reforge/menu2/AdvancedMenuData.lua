@@ -490,6 +490,7 @@ local kAdvancedOptionDisplayOrder =
 	"autopickup",
 	"autopickupbetter",
 	"fadeCrouchMode",
+	"hitsounds_aoe",
 	-- GENERAL
 	"deathstats",
 	"castermode",

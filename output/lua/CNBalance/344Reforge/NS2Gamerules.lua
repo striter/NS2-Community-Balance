@@ -1079,29 +1079,52 @@ if Server then
         
     end
     
-    local function RemoveTag(tagName)
-        local tags = { }
+    -- Keyed tags are matched exactly, so mod tags sharing a prefix survive, and left in place when
+    -- unchanged, so they keep their slot in the 128-byte tag string.
+    local function SetKeyedTag(pattern, wanted)
+        local present = false
+        local tags = {}
         Server.GetTags(tags)
-
         for t = 1, #tags do
-
-            if string.find(tags[t], tagName) then
+            if tags[t] == wanted then
+                present = true
+            elseif string.match(tags[t], pattern) then
                 Server.RemoveTag(tags[t])
             end
-
         end
-
+        if wanted and not present then
+            Server.AddTag(wanted)
+        end
     end
 
-    local function UpdateTag(tagName, value)
+    local function SetNumberTag(key, value)
+        SetKeyedTag("^" .. key .. "%d+$", value and string.format("%s%d", key, value))
+    end
 
-        RemoveTag(tagName)
-        Server.AddTag(string.format("%s%s", tagName, value))
+    local kRoundTagCodes =
+    {
+        NotStarted = "n", WarmUp = "w", PreGame = "p", Countdown = "c",
+        Started = "s", Team1Won = "m", Team2Won = "a", Draw = "d",
+    }
 
+    -- Round phase and minutes for the server browser rows, e.g. "rs14": tags arrive with every
+    -- server ping, rules only when a server's details are opened.
+    function NS2Gamerules:UpdateRoundTag()
+        local state = self:GetGameState()
+        local code = kRoundTagCodes[kGameState[state]]
+        local minutes = state == kGameState.Started and math.floor((Shared.GetTime() - self:GetGameStartTime()) / 60) or 0
+        SetKeyedTag("^r[nwpcsmad]%d+$", code and string.format("r%s%d", code, minutes))
     end
 
     function NS2Gamerules:GetReservedSlots()
         return Server.GetReservedSlotLimit()
+    end
+
+    -- For admin mods that hold back spectator slots: only advertised to the server browser
+    -- (as tag "rspec<count>"), never enforced here.
+    function Server.SetReservedSpectatorSlotLimit(count)
+        count = math.max(math.floor(tonumber(count) or 0), 0)
+        SetNumberTag("rspec", count > 0 and count or nil)
     end
 
     function NS2Gamerules:SetRookieMode(state)
@@ -1110,7 +1133,7 @@ if Server then
         if state then
             Server.AddTag("rookie_only")
         else
-            RemoveTag("rookie_only")
+            Server.RemoveTag("rookie_only")
         end
     end
 
