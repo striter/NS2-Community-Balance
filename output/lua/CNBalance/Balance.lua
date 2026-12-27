@@ -263,6 +263,7 @@ kRailgunDamageType = kDamageType.Normal
 kRailgunPierceDamageScalars = { 1, 1, 0.5, 0.2 }
 kRailgunRepeatDamageWindow = 0.5
 kRailgunRepeatDamageScalar = 0.5
+kRailgunRange = kMaxRelevancyDistance - 8
 
 kPulseGrenadeDamageRadius = 4
 kPulseGrenadeEnergyDamageRadius = 4
@@ -707,6 +708,7 @@ kGorgeDropCooldownReductionPerBiomass = 0.05
 kGorgeReductionMin = 0.1
 
 kHydraCost = 0
+kDropHydraEnergyCost = 40
 kClogCost = 0
 kTunnelBuildTime = 18.5
 

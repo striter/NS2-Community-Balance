@@ -127,7 +127,9 @@ local kLocationFontName = Fonts.kAgencyFB_Smaller_Bordered
 
 local kPlayerIconSize
 
-local kBlipColorType = enum( { 'Team', 'Infestation', 'InfestationDying', 'Waypoint', 'PowerPoint', 'DestroyedPowerPoint', 'Scan', 'Drifter', 'MAC', 'EtherealGate', 'HighlightWorld', 'FullColor' } )
+local kAdvancedColor = Color(0.4, 0, 1, 1)
+
+local kBlipColorType = enum( { 'Team', 'Infestation', 'InfestationDying', 'Waypoint', 'PowerPoint', 'DestroyedPowerPoint', 'Scan', 'Drifter', 'MAC', 'EtherealGate', 'HighlightWorld', 'FullColor', 'AdvancedColor' } )
 local kBlipSizeType = enum( { 'Normal', 'TechPoint', 'Infestation', 'Scan', 'Egg', 'Worker', 'EtherealGate', 'HighlightWorld', 'Waypoint', 'BoneWall', 'UnpoweredPowerPoint' } )
 
 local kBlipInfo = {}
@@ -135,7 +137,14 @@ kBlipInfo[kMinimapBlipType.TechPoint] = { kBlipColorType.HighlightWorld, kBlipSi
 kBlipInfo[kMinimapBlipType.ResourcePoint] = { kBlipColorType.HighlightWorld, kBlipSizeType.Normal, kBackgroundBlipsLayer }
 kBlipInfo[kMinimapBlipType.Scan] = { kBlipColorType.Scan, kBlipSizeType.Scan, kBackgroundBlipsLayer }
 kBlipInfo[kMinimapBlipType.CommandStation] = { kBlipColorType.Team, kBlipSizeType.TechPoint, kStaticBlipsLayer }
+kBlipInfo[kMinimapBlipType.CommandStationOccupied] = { kBlipColorType.Team, kBlipSizeType.TechPoint, kStaticBlipsLayer }
 kBlipInfo[kMinimapBlipType.Hive] = { kBlipColorType.Team, kBlipSizeType.TechPoint, kStaticBlipsLayer }
+kBlipInfo[kMinimapBlipType.HiveFresh] = { kBlipColorType.Team, kBlipSizeType.TechPoint, kStaticBlipsLayer }
+kBlipInfo[kMinimapBlipType.HiveFreshOccupied] = { kBlipColorType.Team, kBlipSizeType.TechPoint, kStaticBlipsLayer }
+kBlipInfo[kMinimapBlipType.HiveOccupied] = { kBlipColorType.Team, kBlipSizeType.TechPoint, kStaticBlipsLayer }
+kBlipInfo[kMinimapBlipType.HiveMature] = { kBlipColorType.Team, kBlipSizeType.TechPoint, kStaticBlipsLayer }
+kBlipInfo[kMinimapBlipType.HiveMatureOccupied] = { kBlipColorType.Team, kBlipSizeType.TechPoint, kStaticBlipsLayer }
+kBlipInfo[kMinimapBlipType.ARCRoboticsFactory] = { kBlipColorType.AdvancedColor, kBlipSizeType.Normal, kStaticBlipsLayer, "RoboticsFactory" }
 kBlipInfo[kMinimapBlipType.PowerPoint] = { kBlipColorType.PowerPoint, kBlipSizeType.Normal, kStaticBlipsLayer, "PowerPoint" }
 kBlipInfo[kMinimapBlipType.DestroyedPowerPoint] = { kBlipColorType.DestroyedPowerPoint, kBlipSizeType.Normal, kStaticBlipsLayer, "PowerPoint" }
 kBlipInfo[kMinimapBlipType.UnsocketedPowerPoint] = { kBlipColorType.FullColor, kBlipSizeType.UnpoweredPowerPoint, kStaticBlipsLayer, "UnsocketedPowerPoint" }
@@ -307,6 +316,7 @@ function GUIMinimap:Initialize()
         colorTable[kBlipColorType.MAC] = kMACColor
         colorTable[kBlipColorType.EtherealGate] = self.etherealGateColor
         colorTable[kBlipColorType.FullColor] = kFullColor
+        colorTable[kBlipColorType.AdvancedColor] = kAdvancedColor
         blipColorTable[blipTeam] = colorTable
     end
     self.blipColorTable = blipColorTable

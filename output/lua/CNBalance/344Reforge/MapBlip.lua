@@ -222,6 +222,11 @@ local kRotationExcludedFogBlipTypes =
     [kMinimapBlipType.BlueprintPowerPoint] = true,
     [kMinimapBlipType.UnsocketedPowerPoint] = true,
     [kMinimapBlipType.Hive] = true,
+    [kMinimapBlipType.HiveOccupied] = true,
+    [kMinimapBlipType.HiveFresh] = true,
+    [kMinimapBlipType.HiveFreshOccupied] = true,
+    [kMinimapBlipType.HiveMature] = true,
+    [kMinimapBlipType.HiveMatureOccupied] = true,
 }
 
 function MapBlip:Update(owner)

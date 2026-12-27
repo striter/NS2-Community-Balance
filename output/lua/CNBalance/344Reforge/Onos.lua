@@ -228,6 +228,13 @@ function Onos:GetIsCharging()
     return self.charging
 end
 
+function Onos:GetCanChangeWeapon()
+
+    local weapon = self:GetActiveWeapon()
+    return not (weapon and HasMixin(weapon, "Stomp") and weapon:GetIsStomping())
+
+end
+
 function Onos:GetCanJump()
 
     local weapon = self:GetActiveWeapon()

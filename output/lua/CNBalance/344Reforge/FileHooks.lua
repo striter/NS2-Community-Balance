@@ -141,49 +141,49 @@ ModLoader.SetupFileHook("lua/Weapons/Marine/Welder.lua", "lua/CNBalance/344Refor
 ModLoader.SetupFileHook("lua/Weapons/ViewModel.lua", "lua/CNBalance/344Reforge/Weapons/ViewModel.lua", "replace")
 ModLoader.SetupFileHook("lua/Whip.lua", "lua/CNBalance/344Reforge/Whip.lua", "replace")
 ModLoader.SetupFileHook("lua/Whip_Server.lua", "lua/CNBalance/344Reforge/Whip_Server.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/MinigunBrain.lua", "lua/CNBalance/344Reforge/bots/MinigunBrain.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/RailgunBrain.lua", "lua/CNBalance/344Reforge/bots/RailgunBrain.lua", "replace")
 
--- Rest of the bot layer. The files under lua/bots/ that we ship a delta for are already 344-based, but the
--- ones we never touched fell through to 345, and the two baselines do not share a symbol set: build 345
--- added 108 functions (BotPathing_*, GetBotLocationHint, GetBotMapBlipType...) that 344 never had, so a
--- 345 bot file running on 344 BotUtils calls straight into nil, and a 344-based file of ours indexes 345
--- globals that only exist when 345 BotUtils survives its own load. Pinning the directory to 344 keeps the
--- bot layer self-contained. Bishop posts onto these files and uses none of the 345-only symbols; it also
--- replaced BotMotion.lua too, which loses the single replace slot to this pin: its move-side deltas were
--- merged into bots/BotMotion.lua, the hook was dropped from lua/bishop/FileHooks.lua and the fork was deleted
--- there, so the slot cannot be re-pointed at a file that no longer exists. BrainSenses.lua is bishop's, this
--- layer never hooks it. 20 further bot files are byte-identical in both builds (DebugGUI/,
--- Bot.lua, the *_Brain
--- shells for fade/gorge/lerk/onos/skulk, TestBot, UnitTests...) and are deliberately left alone - a
--- replace hook for those would only add loading work without changing anything.
---
--- BotTeamController is the one deliberate exception: no hook, so the original build 345 file loads. It
--- gives nothing up by that - all 13 methods of the 344 body are still there, and every call it makes
--- outside itself resolves against the pinned layer: OnConsoleAddBots/OnConsoleRemoveBots with the "com"
--- botType that build 344 already maps onto CommanderBot, gServerBots, gCommanderBots, GetTeam, and
--- Entity:AddTimedCallback, Entity.lua being unpinned. What it changes is only how the fill gets delivered
--- - a step limit, an action interval, an update lock against the PostJoinTeam re-entry that the 344 body
--- complains about in its own comment, and a drain of the leftovers in place of a bulk remove. Bishop's
--- manager forwards to it while its manage switch is off, which is the shipped default.
-ModLoader.SetupFileHook("lua/bots/AlienTeamBrain.lua", "lua/CNBalance/344Reforge/bots/AlienTeamBrain.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/BotAccuracyTracker.lua", "lua/CNBalance/344Reforge/bots/BotAccuracyTracker.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/BotDebug.lua", "lua/CNBalance/344Reforge/bots/BotDebug.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/BotDebuggingManager.lua", "lua/CNBalance/344Reforge/bots/BotDebuggingManager.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/BotDebuggingNetworkMessages_Server.lua", "lua/CNBalance/344Reforge/bots/BotDebuggingNetworkMessages_Server.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/BotMotion.lua", "lua/CNBalance/344Reforge/bots/BotMotion.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/BotUtils.lua", "lua/CNBalance/344Reforge/bots/BotUtils.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/Bot_Server.lua", "lua/CNBalance/344Reforge/bots/Bot_Server.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/CommanderBrain.lua", "lua/CNBalance/344Reforge/bots/CommanderBrain.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/CommonActions.lua", "lua/CNBalance/344Reforge/bots/CommonActions.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/CommonAlienActions.lua", "lua/CNBalance/344Reforge/bots/CommonAlienActions.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/CommonMarineActions.lua", "lua/CNBalance/344Reforge/bots/CommonMarineActions.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/LocationContention.lua", "lua/CNBalance/344Reforge/bots/LocationContention.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/LocationGraph.lua", "lua/CNBalance/344Reforge/bots/LocationGraph.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/ManyToOne.lua", "lua/CNBalance/344Reforge/bots/ManyToOne.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/MarineBrain.lua", "lua/CNBalance/344Reforge/bots/MarineBrain.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/MarineTeamBrain.lua", "lua/CNBalance/344Reforge/bots/MarineTeamBrain.lua", "replace")
-ModLoader.SetupFileHook("lua/bots/PlayerBrain.lua", "lua/CNBalance/344Reforge/bots/PlayerBrain.lua", "replace")
+-- Bot layer: the build 347 official one, no longer pinned. It used to be split across this entry's 20
+-- replace hooks (build 344 bodies) and bishop's 21 files sitting on the vanilla lua/bots/ paths, and both
+-- halves are gone with bishop. Nothing is lost by moving: the official layer carries the vent pathing
+-- (bots/BotVentLinks.lua), the lane command system (bots/MarineLanes.lua) and the aim/commander logic that
+-- our bodies had hand-ported onto 344. Only the modular exo cannot run here - lua/Shared.lua stays pinned
+-- to the 344 body, so Weapons/ModularExo_Data.lua is never Script.Load'ed and kExoModuleTypes stays nil,
+-- which kills bots/MarineBrain_Data.lua at chunk load on its file-level table constructors and cannot be
+-- patched from a post hook. Two 347-based bodies ship here with that feature pruned: BuyExo now decides
+-- between the layout techs of our own tree, and TechPath tests the lab build nodes this tree actually
+-- registers (JetpackPrototypeLab / ExoPrototypeLab) rather than the 345 activation ids: ComputeHasTech is
+-- false forever for an activation node, and every tier entry is asserted against GetTechNode, so a node the
+-- CNBalance InitTechTree never added would throw. The rest of the 345-only surface the official bot
+-- files reach for is answered by the shims in this directory (Onos:GetCanChangeWeapon,
+-- BabblerClingMixin:GetNumFreeDonationSpots), by the Exo:GetSupportAbility* pair posted from
+-- 344BotReforge/fixes/Exo.lua, and by the kTechId/kMinimapBlipType aliases in
+-- CNBalance/TechTreeConstants.lua and CNBalance/Globals.lua.
+ModLoader.SetupFileHook("lua/bots/MarineBrain_Data.lua", "lua/CNBalance/344BotReforge/bots/MarineBrain_Data.lua", "replace")
+ModLoader.SetupFileHook("lua/bots/MarineCommanerBrain_TechPath.lua", "lua/CNBalance/344BotReforge/bots/MarineCommanerBrain_TechPath.lua", "replace")
+
+-- Engine and structure bugs, ported off bishop's fixes/ directory. Its Hydra and NS2Gamerules entries were
+-- left behind on purpose: build 347 defines Hydra:GetEngagementPointOverride itself and rebuilt
+-- OnCommanderLogin around BotTeamController, so neither was a bug there any more. ScoringMixin still needs
+-- one because that file stays pinned to the build 344 body, which asserts on an empty time-set.
+ModLoader.SetupFileHook("lua/Exo.lua", "lua/CNBalance/344BotReforge/fixes/Exo.lua", "post")
+ModLoader.SetupFileHook("lua/Harvester.lua", "lua/CNBalance/344BotReforge/fixes/Harvester.lua", "post")
+ModLoader.SetupFileHook("lua/ObstacleMixin.lua", "lua/CNBalance/344BotReforge/fixes/ObstacleMixin.lua", "post")
+ModLoader.SetupFileHook("lua/ScoringMixin.lua", "lua/CNBalance/344BotReforge/fixes/ScoringMixin.lua", "post")
+
+-- Not a bishop port: the 347 commander brain calls MAC:GetOrderScanRadius every 5 seconds while it manages MACs,
+-- and the 344 body CNBalance/Structures/Marine/MAC.lua puts on that target never had the method.
+ModLoader.SetupFileHook("lua/MAC.lua", "lua/CNBalance/344BotReforge/fixes/MAC.lua", "post")
+
+-- The base senses only answer the exo lab of the three CNBalance splits the lab converts through, and our TechPath
+-- looks the jetpack one up by name, which BrainSenses:Get asserts on when it was never registered.
+ModLoader.SetupFileHook("lua/bots/MarineCommanderBrain_Senses.lua", "lua/CNBalance/344BotReforge/fixes/MarineCommanderBrain_Senses.lua", "post")
+
+-- kBotTurnSpeeds lost its Onos/Prowler/Drifter/DevouredPlayer keys when the loose bots/BotAim.lua fork went away with
+-- the pin, and the table is indexed by the bot's own class name with no fallback before being multiplied.
+ModLoader.SetupFileHook("lua/bots/BotAim.lua", "lua/CNBalance/344BotReforge/fixes/BotAim.lua", "post")
+
+-- BotTeamController has never had a hook, so the original build 345 file loads; the official bot layer it
+-- now drives is self-consistent with it, which the pinned one was not.
 
 ModLoader.SetupFileHook("lua/TechTreeButtons.lua", "lua/CNBalance/344Reforge/TechTreeButtons.lua", "replace")
 ModLoader.SetupFileHook("lua/Commander_Buttons.lua", "lua/CNBalance/344Reforge/Commander_Buttons.lua", "replace")
@@ -287,8 +287,9 @@ ModLoader.SetupFileHook("lua/DigestMixin.lua", "lua/CNBalance/344Reforge/DigestM
 -- log.old.txt carries 776 "ServerUpdate : Error: Rejected obstacle with radius ..., height 1000.000000" lines
 -- over 17 different radii, so every structure obstacle was dropped on the floor and nothing blocked bot pathing
 -- at all.  The 345 body measures the span from the mesh floor (GetObstacleSpan) and tags it with the team poly
--- areas that 344Reforge/bots/BotUtils.lua:367-369 and :478 already filter on, which is the behaviour this layer
--- wants.  Nothing outside the file needs the removed members and Bishop only post-wraps AddToMesh.
+-- areas that the bot layer's own pathing filter already handles, which is the behaviour this layer wants.
+-- Nothing outside the file needs the removed members, and 344BotReforge/fixes/ObstacleMixin.lua only post-wraps
+-- AddToMesh.
 
 -- Damage-direction indicator.  Build 345 moved the AddTakeDamageIndicator call out of CombatMixin:OnCombatUpdate
 -- and into Player:UpdateDamageIndicators in Player_Client.  Player_Client is a pinned 344 body, whose version of
@@ -333,8 +334,8 @@ ModLoader.SetupFileHook("lua/MarineActionFinderMixin.lua", "lua/CNBalance/344Ref
 -- function build 345 removed, and the only function build 345 added among them, BulletsMixin:ApplyBulletStats,
 -- is called from Weapons/Marine/Shotgun.lua:392 alone - a file this layer already replaces, so it is dead code
 -- either way.
--- ScoringMixin: build 344 asserts inside SetCommanderExitTime; bishop/fixes/ScoringMixin.lua posts on top of this
--- file and redefines that function nil-safely, so the assert never runs.  PlayerRanking_Server.lua stays unpinned
+-- ScoringMixin: build 344 asserts inside SetCommanderExitTime; 344BotReforge/fixes/ScoringMixin.lua posts on top
+-- of this file and redefines that function nil-safely, so the assert never runs.  PlayerRanking_Server.lua stays unpinned
 -- and keeps calling SetCommanderEntranceTime for nominees, which the 344 body now answers per chair stint instead
 -- of per round.  OnCommanderStructureLogout comes back and CommandStructure_Server.lua:364 only calls it behind a
 -- presence test, so both baselines are safe there.

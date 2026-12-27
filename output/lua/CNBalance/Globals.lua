@@ -54,6 +54,19 @@ debug.appendtoenum(kMinimapBlipType, "ClawMinigunExo")
 debug.appendtoenum(kMinimapBlipType, "ClawRailgunExo")
 debug.appendtoenum(kMinimapBlipType, "DualRailgunExo")
 
+debug.appendtoenum(kMinimapBlipType, "CommandStationOccupied")
+debug.appendtoenum(kMinimapBlipType, "HiveFresh")
+debug.appendtoenum(kMinimapBlipType, "HiveFreshOccupied")
+debug.appendtoenum(kMinimapBlipType, "HiveOccupied")
+debug.appendtoenum(kMinimapBlipType, "HiveMature")
+debug.appendtoenum(kMinimapBlipType, "HiveMatureOccupied")
+debug.appendtoenum(kMinimapBlipType, "WhipMature")
+debug.appendtoenum(kMinimapBlipType, "ARCDeployed")
+debug.appendtoenum(kMinimapBlipType, "ARCRoboticsFactory")
+
+rawset(kMinimapBlipType, "ExoPrototypeLab", kMinimapBlipType.PrototypeLab)
+rawset(kMinimapBlipType, "NestSentry", kMinimapBlipType.Sentry)
+
 function GetPlayersAboveLimit(team)
     local info = GetTeamInfoEntity(team)
     if not info then return 0 end

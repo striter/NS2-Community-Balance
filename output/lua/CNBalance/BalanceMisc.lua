@@ -76,6 +76,7 @@ kLightMachineGunWeight = 0.13
 kRevolverWeight = 0
 
 kMaxInfantryPortalsPerCommandStation = 99
+kAdditionalInitialInfantryPortalPlayerCountInterval = 4
 kNumMines = 2
 
 kGrenadeLauncherPlayersAlert = 0.15

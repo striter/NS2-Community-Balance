@@ -129,6 +129,12 @@ if Server then
         if techId == kTechId.ClawMinigunExosuit then
             return BuyClawMinigunExo(self, techId)
         end
+        if techId == kTechId.DualMinigunExosuit or techId == kTechId.DualRailgunExosuit then
+            if self:GetResources() < GetCostForTech(techId) + kClawExosuitCost then
+                return false
+            end
+            self:AddResources(-kClawExosuitCost)
+        end
         local result = baseAttemptToBuy(self, techIds)
         if result then
             if techId == kTechId.Rifle then

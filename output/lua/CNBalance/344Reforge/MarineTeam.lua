@@ -335,9 +335,10 @@ function MarineTeam:SpawnInfantryPortal(techPoint)
 
 end
 
-function MarineTeam:CheckForFreeInfantryPortal() -- Currently only checked when new player joins. Also check when CC is built?
+function MarineTeam:CheckForFreeInfantryPortal()
 
-    if self.startTechPoint and self.spawnedInfantryPortal == 1 and self.playerIds:GetCount() >= kSecondInitialInfantryPortalMinPlayerCount then
+    local numPlayers = self.playerIds:GetCount()
+    if self.startTechPoint and self.spawnedInfantryPortal < GetInitialInfantryPortalCount(numPlayers) then
 
         -- check that the initial tech point is still controlled by the marines
         local techPoint = self.startTechPoint
@@ -375,7 +376,7 @@ function MarineTeam:CheckForFreeInfantryPortal() -- Currently only checked when 
                     if currentCommandStation:GetIsBuilt() then
 
                         local infantryPortals = GetEntitiesForTeamWithinRange("InfantryPortal", self:GetTeamNumber(), currentCommandStation:GetOrigin(), kInfantryPortalAttachRange)
-                        if #infantryPortals < kMaxInfantryPortalsPerCommandStation then
+                        if #infantryPortals < GetMaxInfantryPortalsPerCommandStation(numPlayers) then
                             self:SpawnInfantryPortal(currentCommandStation)
                             break
                         end
@@ -425,6 +426,10 @@ function MarineTeam:Update(timePassed)
 
     if GetGamerules():GetGameStarted() then
         self:CheckForNoIPs()
+        if Shared.GetTime() >= (self.timeOfLastFreeIPCheck or 0) + 10 then
+            self.timeOfLastFreeIPCheck = Shared.GetTime()
+            self:CheckForFreeInfantryPortal()
+        end
     end
     
     local armorLevel = GetArmorLevel(self)
@@ -632,9 +637,7 @@ function MarineTeam:SpawnInitialStructures(techPoint)
 
     local tower, commandStation = PlayingTeam.SpawnInitialStructures(self, techPoint)
 
-    self:SpawnInfantryPortal(techPoint)
-    -- Spawn a second IP when marines have 9 or more players
-    if self:GetNumPlayers() >= kSecondInitialInfantryPortalMinPlayerCount then
+    for _ = 1, GetInitialInfantryPortalCount(self:GetNumPlayers()) do
         self:SpawnInfantryPortal(techPoint)
     end
 

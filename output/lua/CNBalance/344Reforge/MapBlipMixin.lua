@@ -504,6 +504,94 @@ function MapBlipMixin:GetMapBlipInfo()
         success = true
     end
 
+    if isPlayer then
+        return success, blipType, blipTeam, isAttacked, isParasited
+    end
+
+    if self:isa("CommandStation") then
+
+        blipTeam = self:GetTeamNumber()
+
+        if self:GetCommander() ~= nil then
+            blipType = kMinimapBlipType.CommandStationOccupied
+        else
+            blipType = kMinimapBlipType.CommandStation
+        end
+
+        return success, blipType, blipTeam, isAttacked, isParasited
+
+    elseif self:isa("Whip") then
+
+        blipTeam = self:GetTeamNumber()
+
+        if self:GetIsMature() then
+            blipType = kMinimapBlipType.WhipMature
+        else
+            blipType = kMinimapBlipType.Whip
+        end
+
+        return success, blipType, blipTeam, isAttacked, isParasited
+
+    elseif self:isa("Hive") then
+
+        local maturityLevel = self:GetMaturityFraction()
+        local occupied = self:GetCommander() ~= nil
+        blipTeam = self:GetTeamNumber()
+
+        if maturityLevel < 0.34 then
+
+            if occupied then
+                blipType = kMinimapBlipType.HiveFreshOccupied
+            else
+                blipType = kMinimapBlipType.HiveFresh
+            end
+
+        elseif maturityLevel > 0.65 then
+
+            if occupied then
+                blipType = kMinimapBlipType.HiveMatureOccupied
+            else
+                blipType = kMinimapBlipType.HiveMature
+            end
+
+        else
+
+            if occupied then
+                blipType = kMinimapBlipType.HiveOccupied
+            else
+                blipType = kMinimapBlipType.Hive
+            end
+
+        end
+
+        return success, blipType, blipTeam, isAttacked, isParasited
+
+    elseif self:isa("ARC") then
+
+        blipTeam = self:GetTeamNumber()
+
+        if self:GetPlayIdleSound() then
+            blipType = kMinimapBlipType.ARC
+        else
+            blipType = kMinimapBlipType.ARCDeployed
+        end
+
+        return success, blipType, blipTeam, isAttacked, isParasited
+
+    elseif self:isa("RoboticsFactory") then
+
+        blipTeam = self:GetTeamNumber()
+
+        if self:GetTechId() == kTechId.ARCRoboticsFactory then
+            blipType = kMinimapBlipType.ARCRoboticsFactory
+        else
+            blipType = kMinimapBlipType.RoboticsFactory
+        end
+
+        return success, blipType, blipTeam, isAttacked, isParasited
+
+    end
+
     return success, blipType, blipTeam, isAttacked, isParasited
 
 end

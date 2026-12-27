@@ -101,7 +101,8 @@ function PrototypeLab:GetItemList(forPlayer)
         local upgradeTechId = GetExoUpgradeTechId(forPlayer)
         return upgradeTechId and { upgradeTechId } or {}
     end
-    return { kTechId.Jetpack, kTechId.ClawMinigunExosuit, kTechId.ClawRailgunExosuit, kTechId.Cannon }
+    return { kTechId.Jetpack, kTechId.ClawMinigunExosuit, kTechId.ClawRailgunExosuit, kTechId.Cannon,
+             kTechId.DualMinigunExosuit, kTechId.DualRailgunExosuit }
 
 end
 

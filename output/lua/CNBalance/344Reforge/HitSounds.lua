@@ -3,7 +3,7 @@ local areaHitSoundWeapons
 
 local function GetIsAreaHitSoundWeapon( weaponId )
     areaHitSoundWeapons = areaHitSoundWeapons or set { kTechId.Spray, kTechId.BileBomb, kTechId.Shockwave,
-        kTechId.Cannon, kTechId.AcidRocket, kTechId.AcidSpray }
+        kTechId.AcidRocket, kTechId.AcidSpray }
     return areaHitSoundWeapons[weaponId]
 end
 

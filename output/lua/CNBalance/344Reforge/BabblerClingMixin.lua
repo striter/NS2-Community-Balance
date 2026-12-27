@@ -62,6 +62,17 @@ function BabblerClingMixin:GetCanAttachBabbler()
     return (not self:isa("Hallucination") and not self.isHallucination and numClingedBabbler < numAttachPoints)
 end
 
+function BabblerClingMixin:GetNumFreeDonationSpots()
+
+    local freeSpots = #kBabblerAttachPoints - self:GetNumClingedBabblers()
+    if HasMixin(self, "BabblerOwner") then
+        freeSpots = math.min(freeSpots, self:GetMaxBabblers() - self:GetBabblerCount())
+    end
+
+    return math.max(freeSpots, 0)
+
+end
+
 function BabblerClingMixin:ModifyDamageTaken(damageTable, attacker, doer, damageType, hitPoint, weapon)
     local damage = damageTable.damage or 0
     if damage > 0 and self:GetApplyBabblerShield(damageType) then

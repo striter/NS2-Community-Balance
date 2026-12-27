@@ -24,6 +24,12 @@ function BuildClassToGrid()
     ClassToGrid["Pheromone_Threat"] = { 2 , 9 }
     ClassToGrid["Pheromone_Defend"] = { 3 , 9 }
     ClassToGrid["DeployOrder"] = { 2, 9 }
+
+    ClassToGrid["HiveFresh"] = { 1, 6 }
+    ClassToGrid["HiveFreshOccupied"] = { 7, 3 }
+    ClassToGrid["HiveMature"] = { 2, 6 }
+    ClassToGrid["HiveMatureOccupied"] = { 7, 3 }
+    ClassToGrid["WhipMature"] = { 4, 7 }
     return ClassToGrid
     
 end
@@ -419,4 +425,19 @@ function GetExoUpgradeTechId(exo)
     local rightWeapon = weaponHolder:GetRightSlotWeapon()
     return rightWeapon and techIds.weaponClasses[rightWeapon:GetClassName()] or nil
 
+end
+
+function GetInitialInfantryPortalCount(numPlayers)
+
+    if numPlayers < kSecondInitialInfantryPortalMinPlayerCount then
+        return 1
+    end
+
+    local extraPlayers = numPlayers - kSecondInitialInfantryPortalMinPlayerCount
+    return 2 + math.floor(extraPlayers / kAdditionalInitialInfantryPortalPlayerCountInterval)
+
+end
+
+function GetMaxInfantryPortalsPerCommandStation(numPlayers)
+    return math.max(kMaxInfantryPortalsPerCommandStation, GetInitialInfantryPortalCount(numPlayers) + 1)
 end

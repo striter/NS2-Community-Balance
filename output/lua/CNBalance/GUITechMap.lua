@@ -29,10 +29,6 @@ local kLineColors =
     [kMarineTeamType] = Color(0, 0.8, 1, 0.5),
     [kAlienTeamType] = Color(1, 0.4, 0, 0.5),
 }
-local kLegends =
-{
-    [kMarineTeamType] = kMarineTechMapLegend
-}
 
 local kGrey = Color(0.18, 0.18, 0.18, 1)
 local kAllowedColor = Color(0.6, 0.6, 0.6, 1)
@@ -155,69 +151,6 @@ local function CreateLine(self, startPoint, endPoint, teamType)
 
 end
 
-local function CreateLegend(self, teamType)
-
-    local legend = kLegends[teamType]
-    if not legend then
-        return
-    end
-
-    local swatchSize = Vector(kIconSize.x * 0.5, GUIScale(4), 0)
-    local textGap = kIconSize.x * 0.15
-    local entryGap = kIconSize.x * 0.4
-    local rowHeight = kIconSize.y * 0.5
-
-    local row = GetGUIManager():CreateGraphicItem()
-    row:SetColor(Color(0, 0, 0, 0))
-    row:SetAnchor(GUIItem.Middle, GUIItem.Bottom)
-    row:SetLayer(1)
-    self.background:AddChild(row)
-
-    local labels = {}
-    local textWidths = {}
-    local totalTextWidth = 0
-    for i = 1, #legend do
-
-        local text = Locale.ResolveString(legend[i].text)
-        local label = GetGUIManager():CreateTextItem()
-        GUIMakeFontScale(label, "kAgencyFB", GUIScale(22))
-        label:SetText(text)
-        label:SetAnchor(GUIItem.Left, GUIItem.Center)
-        label:SetTextAlignmentY(GUIItem.Align_Center)
-        row:AddChild(label)
-
-        labels[i] = label
-        textWidths[i] = label:GetTextWidth(text) * label:GetScale().x
-        totalTextWidth = totalTextWidth + textWidths[i]
-
-    end
-
-    local fixedWidth = #legend * (swatchSize.x + textGap) + (#legend - 1) * entryGap
-    local fit = math.min(1, (kBackgroundSize.x * 0.95 - fixedWidth) / totalTextWidth)
-
-    local x = 0
-    for i = 1, #legend do
-
-        local swatch = GetGUIManager():CreateGraphicItem()
-        swatch:SetSize(swatchSize)
-        swatch:SetAnchor(GUIItem.Left, GUIItem.Center)
-        swatch:SetPosition(Vector(x, -swatchSize.y * 0.5, 0))
-        swatch:SetColor(legend[i].color or kLineColors[teamType])
-        row:AddChild(swatch)
-        x = x + swatchSize.x + textGap
-
-        labels[i]:SetScale(labels[i]:GetScale() * fit)
-        labels[i]:SetPosition(Vector(x, 0, 0))
-        x = x + textWidths[i] * fit + entryGap
-
-    end
-
-    local width = x - entryGap
-    row:SetSize(Vector(width, rowHeight, 0))
-    row:SetPosition(Vector(-width * 0.5, -rowHeight * 1.5, 0))
-
-end
-
 local function CreateProgressMeter(icon)
 
     local progressMeterBackGround = GetGUIManager():CreateGraphicItem()
@@ -289,8 +222,6 @@ function GUITechMap:Initialize()
     
     end
     
-    CreateLegend(self, self.teamType)
-
     self:SetIsVisible(not HelpScreen_GetHelpScreen():GetIsBeingDisplayed())
 
 end

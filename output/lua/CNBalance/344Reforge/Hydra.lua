@@ -66,6 +66,7 @@ local kHydraModelVariants =
     [kHydraVariants.Kodiak] = Hydra.kModelName,
     [kHydraVariants.Toxin] = Hydra.kModelName,
     [kHydraVariants.Auric] = Hydra.kModelNameShadow,
+    [kHydraVariants.Winter] = Hydra.kModelName,
 }
 local kHydraWorldMaterialIndex = 0
 
