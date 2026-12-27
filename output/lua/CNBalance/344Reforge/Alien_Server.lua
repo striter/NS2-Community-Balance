@@ -227,23 +227,28 @@ function Alien:ProcessBuyAction(techIds)
             if evolveAllowed and roomAfter ~= nil then
 
                 local oldLifeFormTechId = self:GetTechId()
+                local healthScalar = self:GetHealthScalar()
+                local armorScalar = self:GetArmorScalar()
+                local viewAngles = Angles(self:GetViewAngles())
+                local resources = upgradeManager:GetAvailableResources()
+                local upgrades = upgradeManager:GetUpgrades()
                 local newPlayer = self:Replace(Embryo.kMapName)
                 position.y = position.y + Embryo.kEvolveSpawnOffset
                 newPlayer:SetOrigin(position)
                 
                 -- Clear angles, in case we were wall-walking or doing some crazy alien thing
-                local angles = Angles(self:GetViewAngles())
+                local angles = viewAngles
                 angles.roll = 0.0
                 angles.pitch = 0.0
                 newPlayer:SetOriginalAngles(angles)
-                newPlayer:SetValidSpawnPoint(roomAfter)
                 
                 -- Eliminate velocity so that we don't slide or jump as an egg
                 newPlayer:SetVelocity(Vector(0, 0, 0))                
                 newPlayer:DropToFloor()
+                newPlayer:SetValidSpawnPoint(roomAfter)
                 
-                newPlayer:SetResources(upgradeManager:GetAvailableResources())
-                newPlayer:SetGestationData(upgradeManager:GetUpgrades(), self:GetTechId(), self:GetHealthScalar(), self:GetArmorScalar())
+                newPlayer:SetResources(resources)
+                newPlayer:SetGestationData(upgrades, oldLifeFormTechId, healthScalar, armorScalar)
                 
                 if oldLifeFormTechId and lifeFormTechId and oldLifeFormTechId ~= lifeFormTechId then
                     newPlayer.oneHive = false
