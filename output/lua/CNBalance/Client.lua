@@ -23,3 +23,21 @@ function Client.ToggleOutlinePlayers()
     end
 
 end
+
+local baseOnProcessGameInput = Client.OnProcessGameInput
+
+local darkVisionLastFrame = false
+
+function Client.OnProcessGameInput(input)
+
+    baseOnProcessGameInput(input)
+
+    local darkVisionPressed = bit.band(input.commands, Move.ToggleFlashlight) ~= 0
+
+    if not darkVisionLastFrame and darkVisionPressed and not Client.GetIsControllingPlayer() then
+        Alien.ToggleSpectateDarkVision()
+    end
+
+    darkVisionLastFrame = darkVisionPressed
+
+end

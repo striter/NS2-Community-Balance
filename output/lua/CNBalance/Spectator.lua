@@ -6,8 +6,6 @@ if Client then
     function Spectator:OnCreate()
         baseOnCreate(self)
 
-        self.darkVisionOn = false
-        self.darkVisionLastFrame = false
         self.lastDarkVisionState = false
         self.darkVisionTime = 0
         self.darkVisionEndTime = 0
@@ -19,7 +17,7 @@ if Client then
         
         local darkVisionFadeAmount = 1
         local darkVisionFadeTime = 0.2
-        local darkVisionState = self.darkVisionOn
+        local darkVisionState = Alien.GetSpectateDarkVision()
         
         if self.lastDarkVisionState ~= darkVisionState then
             if darkVisionState then
@@ -41,16 +39,5 @@ if Client then
             useShader:SetParameter("time", Shared.GetTime())
             useShader:SetParameter("amount", darkVisionFadeAmount)
         end
-    end
-    
-    local baseOnProcessMove = Spectator.OnProcessMove
-    function Spectator:OnProcessMove(input)
-        baseOnProcessMove(self, input)
-
-        local darkVisionPressed = bit.band(input.commands, Move.ToggleFlashlight) ~= 0
-        if not self.darkVisionLastFrame and darkVisionPressed then
-            self.darkVisionOn = not self.darkVisionOn
-        end
-        self.darkVisionLastFrame = darkVisionPressed
     end
 end

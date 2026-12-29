@@ -1,3 +1,4 @@
+kRelevancyRangeCap = 41
 kMatchMinPlayers = 10
 
 --Resources system starts here
@@ -126,7 +127,7 @@ kHeavyMachineGunDamage = 7  --8
 kHeavyMachineGunDamageType = kDamageType.MachineGun
 kHeavyMachineGunClipSize = 150  --100
 kHeavyMachineGunClipNum = 3 --4
-kHeavyMachineGunRange = 100
+kHeavyMachineGunRange = kRelevancyRangeCap
 kHeavyMachineGunSecondaryRange = 1.1
 kHeavyMachineGunSpread = Math.Radians(5)  --4
 
