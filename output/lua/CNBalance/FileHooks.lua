@@ -1,5 +1,4 @@
 ModLoader.SetupFileHook("lua/ClientUI.lua", "lua/CNBalance/ClientUI.lua", "replace")
-ModLoader.SetupFileHook("lua/Client.lua", "lua/CNBalance/Client.lua", "post" )
 ModLoader.SetupFileHook("lua/Player_Client.lua", "lua/CNBalance/Player_Client.lua", "post")
 ModLoader.SetupFileHook("lua/VoiceOver.lua", "lua/CNBalance/VoiceOver.lua", "post")
 
@@ -220,7 +219,6 @@ ModLoader.SetupFileHook("lua/AlienUpgradeManager.lua", "lua/CNBalance/AlienUpgra
 
 ModLoader.SetupFileHook("lua/Alien.lua", "lua/CNBalance/Alien.lua", "post")
 ModLoader.SetupFileHook("lua/Alien_Server.lua", "lua/CNBalance/Alien_Server.lua", "post")
-ModLoader.SetupFileHook("lua/Alien_Client.lua", "lua/CNBalance/Alien_Client.lua", "post")
 ModLoader.SetupFileHook("lua/Alien_Upgrade.lua", "lua/CNBalance/Alien_Upgrade.lua", "replace")
 ModLoader.SetupFileHook("lua/Skulk.lua", "lua/CNBalance/Lifeforms/Skulk.lua", "post")
 ModLoader.SetupFileHook("lua/Gorge.lua", "lua/Prowler/Prowler.lua", "post")     --Hack
