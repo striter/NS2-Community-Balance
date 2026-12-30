@@ -24,31 +24,35 @@ function Hive:OnResearchComplete(researchId)
     local hiveTypeChosen = false
     self.biomassResearchFraction = 0
 
-    local newTechId = kTechId.Hive
+    local team = self:GetTeam()
+    local hiveTechId = self:GetTechId()
 
     if researchId == kTechId.ResearchBioMassOne or researchId == kTechId.ResearchBioMassTwo or
-            researchId == kTechId.ResearchBioMassThree or researchId == kTechId.ResearchBioMassFour then
+            researchId == kTechId.ResearchBioMassThree or researchId == kTechId.ResearchBioMassFour or
+            researchId == kTechId.RecoverBiomassOne or researchId == kTechId.RecoverBiomassTwo or
+            researchId == kTechId.RecoverBiomassThree then
 
         self.bioMassLevel = math.min(6, self.bioMassLevel + 1)
-        self:GetTeam():GetTechTree():SetTechChanged()
+        team:GetTechTree():SetTechChanged()
+        team:SetBioMassPreserve(hiveTechId, self.bioMassLevel)
         success = true
 
     elseif researchId == kTechId.UpgradeToCragHive then
 
         success = self:UpgradeToTechId(kTechId.CragHive)
-        newTechId = kTechId.CragHive
+        hiveTechId = kTechId.CragHive
         hiveTypeChosen = true
 
     elseif researchId == kTechId.UpgradeToShadeHive then
 
         success = self:UpgradeToTechId(kTechId.ShadeHive)
-        newTechId = kTechId.ShadeHive
+        hiveTechId = kTechId.ShadeHive
         hiveTypeChosen = true
 
     elseif researchId == kTechId.UpgradeToShiftHive then
 
         success = self:UpgradeToTechId(kTechId.ShiftHive)
-        newTechId = kTechId.ShiftHive
+        hiveTechId = kTechId.ShiftHive
         hiveTypeChosen = true
 
     end
@@ -56,7 +60,9 @@ function Hive:OnResearchComplete(researchId)
     if success and hiveTypeChosen then
 
         -- Let gamerules know for stat tracking.
-        GetGamerules():SetHiveTechIdChosen(self, newTechId)
+        GetGamerules():SetHiveTechIdChosen(self, hiveTechId)
+        team:SetBioMassPreserve(hiveTechId, self.bioMassLevel)
+        self.bioMassPreserve = team:GetBioMassPreserve(hiveTechId)
 
     end
 
@@ -84,7 +90,8 @@ function Hive:UpdateResearch()
     end
 
     if researchId == kTechId.ResearchBioMassOne or researchId == kTechId.ResearchBioMassTwo
-            or researchId == kTechId.ResearchBioMassThree then
+            or researchId == kTechId.ResearchBioMassThree or researchId == kTechId.RecoverBiomassOne
+            or researchId == kTechId.RecoverBiomassTwo or researchId == kTechId.RecoverBiomassThree then
         self.biomassResearchFraction = self:GetResearchProgress()
     end
 
@@ -702,7 +709,10 @@ function Hive:OnTeleportEnd()
     end
 
     -- lets the old infestation die and creates a new one
-    self:SpawnInfestation()
+    if self.infestationGenerated then
+        self:DestroyInfestation()
+        self:CreateInfestation()
+    end
 
     local commander = self:GetCommander()
 

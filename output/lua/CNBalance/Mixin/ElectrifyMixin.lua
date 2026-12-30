@@ -65,6 +65,7 @@ function ElectrifyMixin:OnUpdate()
                 self.electrifyMaterial = Client.CreateRenderMaterial()
                 self.electrifyMaterial:SetMaterial(kEletrifyMaterial)
                 self._renderModel:AddMaterial(self.electrifyMaterial)
+                self.electrifyMaterial:SetParameter("elecAmount", 1.5)
 
             elseif not self.electrified and self.electrifyMaterial then
 
@@ -84,8 +85,9 @@ function ElectrifyMixin:OnUpdate()
                 if viewModel and (self.electrified and not self.viewelectrifyMaterial) then
 
                     self.viewelectrifyMaterial = Client.CreateRenderMaterial()
-                    self.viewelectrifyMaterial:SetMaterial(kBurningViewMaterial)
+                    self.viewelectrifyMaterial:SetMaterial(kEletrifyMaterial)
                     viewModel:AddMaterial(self.viewelectrifyMaterial)
+                    self.viewelectrifyMaterial:SetParameter("elecAmount", 0.3)
 
                 elseif viewModel and (not self.electrified and self.viewelectrifyMaterial) then
 

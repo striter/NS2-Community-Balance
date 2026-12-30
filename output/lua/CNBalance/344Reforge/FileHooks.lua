@@ -160,6 +160,7 @@ ModLoader.SetupFileHook("lua/Whip_Server.lua", "lua/CNBalance/344Reforge/Whip_Se
 -- CNBalance/TechTreeConstants.lua and CNBalance/Globals.lua.
 ModLoader.SetupFileHook("lua/bots/MarineBrain_Data.lua", "lua/CNBalance/344BotReforge/bots/MarineBrain_Data.lua", "replace")
 ModLoader.SetupFileHook("lua/bots/MarineCommanerBrain_TechPath.lua", "lua/CNBalance/344BotReforge/bots/MarineCommanerBrain_TechPath.lua", "replace")
+ModLoader.SetupFileHook("lua/bots/AlienCommanderBrain_TechPathData.lua", "lua/CNBalance/344BotReforge/bots/AlienCommanderBrain_TechPathData.lua", "replace")
 
 -- Engine and structure bugs, ported off bishop's fixes/ directory. Its Hydra and NS2Gamerules entries were
 -- left behind on purpose: build 347 defines Hydra:GetEngagementPointOverride itself and rebuilt

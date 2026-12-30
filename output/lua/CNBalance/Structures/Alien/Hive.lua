@@ -146,48 +146,6 @@ function Hive:OnCreate()
 
 end
 
-function Hive:OnInitialized()
-
-    InitMixin(self, InfestationMixin)
-
-    CommandStructure.OnInitialized(self)
-
-    -- Pre-compute list of egg spawn points.
-    if Server then
-
-        self:SetModel(Hive.kModelName, kAnimationGraph)
-
-        -- This Mixin must be inited inside this OnInitialized() function.
-        if not HasMixin(self, "MapBlip") then
-            InitMixin(self, MapBlipMixin)
-        end
-
-        InitMixin(self, StaticTargetMixin)
-
-        local evochamber = CreateEntity( "evolutionchamber", self:GetOrigin(), self:GetTeamNumber())
-        self.evochamberid = evochamber:GetId()
-        evochamber:SetOwner( self )
-
-    elseif Client then
-
-        InitMixin(self, UnitStatusMixin)
-        InitMixin(self, HiveVisionMixin)
-
-        self.glowIntensity = ConditionalValue(self:GetIsBuilt(), 1, 0)
-
-    end
-
-    InitMixin(self, IdleMixin)
-
-    --Must be init'd last
-    if not Predict then
-        self.setupStructureEffects = false
-        self.startSpecsTime = Shared.GetTime() + 5 --delay so network data can propagate
-        InitMixin(self, AlienStructureVariantMixin)
-    end
-
-end
-
 local kSpecksSkinMap =
 {
     [kAlienStructureVariants.Default] = Hive.kSpecksEffect,
@@ -527,95 +485,12 @@ if Server then
     end
 
 
-    local baseOnUpdate = Hive.OnUpdate
-    function Hive:OnUpdate(deltaTime)
-        baseOnUpdate(self,deltaTime)
-    end
-
-    function Hive:OnResearchComplete(researchId)
-
-        local success = false
-        local hiveTypeChosen = false
-        self.biomassResearchFraction = 0
-
-        local hiveTechId = self:GetTechId()
-
-        local team = self:GetTeam()
-        if researchId == kTechId.ResearchBioMassOne 
-                or researchId == kTechId.ResearchBioMassTwo 
-                or researchId == kTechId.ResearchBioMassThree 
-                or researchId == kTechId.ResearchBioMassFour 
-                or researchId == kTechId.RecoverBiomassOne
-                or researchId == kTechId.RecoverBiomassTwo
-                or researchId == kTechId.RecoverBiomassThree
-        then
-
-            self.bioMassLevel = math.min(6, self.bioMassLevel + 1)
-            team:GetTechTree():SetTechChanged()
-            team:SetBioMassPreserve(hiveTechId,self.bioMassLevel)
-            success = true
-
-        elseif researchId == kTechId.UpgradeToCragHive then
-
-            success = self:UpgradeToTechId(kTechId.CragHive)
-            hiveTechId = kTechId.CragHive
-            hiveTypeChosen = true
-
-        elseif researchId == kTechId.UpgradeToShadeHive then
-
-            success = self:UpgradeToTechId(kTechId.ShadeHive)
-            hiveTechId = kTechId.ShadeHive
-            hiveTypeChosen = true
-
-        elseif researchId == kTechId.UpgradeToShiftHive then
-
-            success = self:UpgradeToTechId(kTechId.ShiftHive)
-            hiveTechId = kTechId.ShiftHive
-            hiveTypeChosen = true
-
-        end
-        
-        if success and hiveTypeChosen  then
-            -- Let gamerules know for stat tracking.
-            GetGamerules():SetHiveTechIdChosen(self, hiveTechId)
-            team:SetBioMassPreserve(hiveTechId,self.bioMassLevel)    --Update it once by max
-            self.bioMassPreserve = team:GetBioMassPreserve(hiveTechId)       --Collect biomass preserve after upgrade
-        end
-
-    end
-
     local kResearchTypeToHiveType =
     {
         [kTechId.UpgradeToCragHive] = kTechId.CragHive,
         [kTechId.UpgradeToShadeHive] = kTechId.ShadeHive,
         [kTechId.UpgradeToShiftHive] = kTechId.ShiftHive,
     }
-
-    function Hive:UpdateResearch()
-
-        local researchId = self:GetResearchingId()
-
-        if kResearchTypeToHiveType[researchId] then
-
-            local hiveTypeTechId = kResearchTypeToHiveType[researchId]
-            local techTree = self:GetTeam():GetTechTree()
-            local researchNode = techTree:GetTechNode(hiveTypeTechId)
-            researchNode:SetResearchProgress(self.researchProgress)
-            techTree:SetTechNodeChanged(researchNode, string.format("researchProgress = %.2f", self.researchProgress))
-
-        end
-
-        if researchId == kTechId.ResearchBioMassOne 
-                or researchId == kTechId.ResearchBioMassTwo
-                or researchId == kTechId.ResearchBioMassThree
-                or researchId == kTechId.RecoverBiomassOne
-                or researchId == kTechId.RecoverBiomassTwo
-                or researchId == kTechId.RecoverBiomassThree
-        then
-            self.biomassResearchFraction = self:GetResearchProgress()
-        end
-
-    end
     
     local baseOnInitialized = Hive.OnInitialized
     function Hive:OnInitialized()
@@ -717,10 +592,11 @@ function Hive:GetCanBeUsedConstructed(byPlayer)
 end
 
 if Client then
+    local baseOnUpdateRender = Hive.OnUpdateRender
     function Hive:OnUpdateRender()
         if not CouldUseACommander(self) then return end
         
-        CommandStructure.OnUpdateRender(self)
+        baseOnUpdateRender(self)
     end
     
 end
